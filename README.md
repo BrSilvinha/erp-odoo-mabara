@@ -57,7 +57,7 @@ El script hace, en orden:
 2. Levanta PostgreSQL 16 y Odoo 19.0 con Docker Compose (la primera vez descarga ~3.5 GB).
 3. Crea la base de datos `mabara_erp` (idioma es_PE, país Perú, moneda PEN).
 4. Instala los módulos: Inventario, Compras, Ventas, Contabilidad (localización Perú), acuerdos de compra y los dos módulos del proyecto (`mabara_service_order`, `mabara_theme`).
-5. Carga los datos reales: 13 familias, **257 materiales** de `data\materiales_257.csv` (MABARA_257.xlsx) con sus parámetros EOQ/SS/ROP, y 198 reglas de reabastecimiento (modo manual). **No** crea proveedores, clientes, ubicaciones, stock ni órdenes de servicio.
+5. Carga los datos reales: 13 familias, **257 materiales** de `data\materiales_257.csv` (MABARA_257.xlsx) con sus parámetros EOQ/SS/ROP, y 198 reglas de reabastecimiento (modo manual) y el **inventario actual** (253 materiales con stock). **No** crea proveedores, clientes, ubicaciones ni órdenes de servicio.
 6. **Solo con `-Demo`:** crea datos de prueba (ubicaciones, 2 proveedores, cliente y stock) y ejecuta los escenarios A–H y las pruebas de políticas, y escribe el resultado en `evidencias\escenarios.md`.
 
 Para probar el flujo completo sin cargar datos reales, ejecuta `powershell -ExecutionPolicy Bypass -File scripts\setup_all.ps1 -Reset -Demo`. **No uses `-Demo` con datos reales.** Para operar con datos reales, carga lo que falta siguiendo el manual (`docs\Manual_de_usuario_ERP_MABARA.pdf`, sección 4).
@@ -159,6 +159,16 @@ docker compose down -v
 
 ---
 
+## Actualizar una instalación existente (datos nuevos)
+
+**No borra nada**: conserva órdenes de servicio, proveedores, clientes, compras y movimientos, y antes guarda una copia de la base en `respaldos\`. **No uses `-Reset` para actualizar** (borra todo).
+
+- **Si clonaste con Git:** abre Docker Desktop, ejecuta una vez `git pull` en la carpeta del proyecto y haz doble clic en **`ACTUALIZAR.bat`**. En adelante basta con el doble clic.
+- **Si descargaste el ZIP:** descarga el ZIP nuevo, copia su contenido **encima de tu carpeta instalada** (reemplazando archivos) y haz doble clic en **`ACTUALIZAR.bat`** allí. No instales desde la carpeta nueva: tus claves están en `.env` y `config\odoo.conf` de la carpeta original.
+- Si cambiaste la contraseña del administrador en Odoo, ponla primero en `ODOO_USER_PASSWORD` del archivo `.env`.
+
+Qué cambia: los datos de cada material (incluidos costo y parámetros) se reemplazan por los de `data\materiales_257.csv`. El «Inventario actual» solo se carga en materiales sin stock ni movimientos. Las reglas de reabastecimiento conservan su modo.
+
 ## 10. Contenido del proyecto
 
 ```
@@ -172,8 +182,8 @@ docker-compose.yml            Odoo 19.0 + PostgreSQL 16 (volúmenes persistentes
 ```
 
 **Importante:**
-- Se cargan los 257 materiales reales (`data\materiales_257.csv`). Faltan por cargar ubicaciones, proveedores con precios, clientes, stock inicial y la clasificación ABC (ver el manual, sección 4). El costo unitario del Excel está rotulado «sim.» (simulado): confirmar que es real.
+- Se cargan los 257 materiales reales (`data\materiales_257.csv`). Faltan por cargar ubicaciones, proveedores con precios, clientes y la clasificación ABC (ver el manual, sección 4). El costo unitario del Excel está rotulado «sim.» (simulado): confirmar que es real.
 - Los datos de prueba (ubicaciones, proveedores, cliente, stock) solo se crean con `-Demo` (`scripts\06_demo_data.py`).
-- Con stock y proveedores cargados, activa la reposición automática con `python scripts\07_activar_reabastecimiento.py`.
+- Con los proveedores cargados, activa la reposición automática con `python scripts\07_activar_reabastecimiento.py`.
 - El documento académico base (`ERP.pdf`) **no** está en el repositorio.
 - Documentación detallada de qué es nativo de Odoo y qué es personalizado: `docs\NATIVO_VS_PERSONALIZADO.md`.

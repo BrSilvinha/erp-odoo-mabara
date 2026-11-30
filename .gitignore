@@ -1,6 +1,9 @@
 # secretos y configuracion local
 .env
 config/odoo.conf
+# copias de seguridad de la base (no se suben)
+respaldos/
+
 # artefactos
 scripts/setup_last_run.log
 __pycache__/

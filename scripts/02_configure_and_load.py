@@ -1,12 +1,15 @@
 ﻿"""Fases 6 y 7 - Configura Odoo y carga el maestro REAL de 257 materiales (data/materiales_257.csv).
 
-NO crea proveedores, clientes, ubicaciones, stock ni ordenes de servicio de prueba (eso es opcional: 06_demo_data.py).
+NO crea proveedores, clientes, ubicaciones ni ordenes de servicio de prueba (eso es opcional: 06_demo_data.py).
+Carga el "Inventario actual" solo en materiales SIN movimientos de stock (nunca pisa operaciones ya registradas).
 La clasificacion ABC no viene en el Excel y se deja vacia (no se inventa).
-Idempotente: se puede ejecutar varias veces.
+Idempotente: sirve para instalar y para actualizar una instalacion existente.
+La variable de entorno MABARA_SIN_STOCK=1 omite el stock (la usa setup_all.ps1 -Demo).
 """
 import base64
 import csv
-from odoo_client import ROOT, call, create, ref, search, write
+import os
+from odoo_client import ROOT, call, create, ref, search, search_read, write
 
 DATA = ROOT / "data"
 
@@ -76,6 +79,7 @@ for r in data:
         "lead_time_months": float(r["lead_time_meses"]), "service_z": float(r["z"]),
         "eoq_official": float(r["eoq"]), "safety_stock_official": float(r["stock_seguridad"]),
         "reorder_point_official": float(r["rop"]), "route_ids": [(6, 0, buy)],
+        "old_codes": r["codigos_anteriores"], "short_name": r["descripcion_corta"],
     }
     ids = search("product.template", [["default_code", "=", code]])
     if ids:
@@ -89,6 +93,8 @@ print("  ", len(PROD), "materiales")
 # Se crean en modo MANUAL: con stock 0 el modo automatico generaria 257 solicitudes de cotizacion en el primer
 # cron. Cuando cargue el stock real, cambie el disparador a "Automatico" en Inventario > Reglas de reabastecimiento.
 print("== Reglas de reabastecimiento (ROP -> minimo, ROP+EOQ -> maximo, lead time 0.23 meses = 7 dias)")
+# action_apply_inventory_policy deja cada regla en automatico: se guarda el disparador previo para restaurarlo
+existing = {o["id"]: o["trigger"] for o in search_read("stock.warehouse.orderpoint", [], ["trigger"])}
 skipped = []
 for r in data:
     if float(r["rop"]) > 0 and float(r["eoq"]) > 0:
@@ -96,6 +102,37 @@ for r in data:
     else:
         skipped.append(r["codigo_maestro"])
 ops = search("stock.warehouse.orderpoint", [])
-write("stock.warehouse.orderpoint", ops, {"trigger": "manual"})
-print("  ", len(ops), "reglas (disparador manual); sin regla por ROP/EOQ = 0 en el Excel:", len(skipped), skipped)
+new_ops = [o for o in ops if o not in existing]
+manual = new_ops + [o for o, t in existing.items() if t == "manual"]
+if manual:  # nuevas en manual; las que ya existian conservan el disparador que tenian
+    write("stock.warehouse.orderpoint", manual, {"trigger": "manual"})
+print("  ", len(ops), "reglas (%d nuevas en modo manual); sin regla por ROP = 0 en el Excel: %d"
+      % (len(new_ops), len(skipped)))
+
+# ---------------------------------------------------------------- 6. Inventario actual
+if os.environ.get("MABARA_SIN_STOCK") == "1":
+    print("== Inventario actual: omitido (modo demo)")
+else:
+    print("== Inventario actual (columna del Excel)")
+    variant = {p["product_tmpl_id"][0]: p["id"] for p in
+               search_read("product.product", [["product_tmpl_id", "in", list(PROD.values())]], ["product_tmpl_id"])}
+    ids = list(variant.values())
+    used = {m["product_id"][0] for m in search_read("stock.move", [["product_id", "in", ids]], ["product_id"])}
+    used |= {q["product_id"][0] for q in search_read("stock.quant", [["product_id", "in", ids]], ["product_id"])}
+    stock_loc = ref("stock.stock_location_stock")
+    vals, kept, zero = [], [], 0
+    for r in data:
+        pid = variant[PROD[r["codigo_maestro"]]]
+        qty = float(r["inventario_actual"])
+        if pid in used:
+            kept.append(r["codigo_maestro"])
+        elif qty > 0:
+            vals.append({"product_id": pid, "location_id": stock_loc, "inventory_quantity": qty})
+        else:
+            zero += 1
+    if vals:
+        quants = call("stock.quant", "create", [vals], {"context": {"inventory_mode": True}})
+        call("stock.quant", "action_apply_inventory", [quants])
+    print("   cargados: %d | con inventario 0: %d | no modificados porque ya tenian stock o movimientos: %d"
+          % (len(vals), zero, len(kept)))
 print("Listo.")

@@ -20,6 +20,7 @@ docker compose run --rm -T odoo odoo -d mabara_erp -i stock,purchase,purchase_re
 docker compose restart odoo
 do { Start-Sleep 3; try { $ok = (Invoke-WebRequest http://localhost:8069/web/login -UseBasicParsing).StatusCode -eq 200 } catch { $ok = $false } } until ($ok)
 
+if ($Demo) { $env:MABARA_SIN_STOCK = "1" } else { $env:MABARA_SIN_STOCK = "" }
 python scripts/02_configure_and_load.py
 python scripts/05_load_product_images.py
 if ($Demo) {

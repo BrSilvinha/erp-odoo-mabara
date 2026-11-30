@@ -1,0 +1,2 @@
+# los .bat deben llegar con saltos de linea de Windows, tambien en la descarga ZIP
+*.bat text eol=crlf
