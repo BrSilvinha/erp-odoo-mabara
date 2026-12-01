@@ -117,8 +117,13 @@ else:
     variant = {p["product_tmpl_id"][0]: p["id"] for p in
                search_read("product.product", [["product_tmpl_id", "in", list(PROD.values())]], ["product_tmpl_id"])}
     ids = list(variant.values())
-    used = {m["product_id"][0] for m in search_read("stock.move", [["product_id", "in", ids]], ["product_id"])}
-    used |= {q["product_id"][0] for q in search_read("stock.quant", [["product_id", "in", ids]], ["product_id"])}
+    # Solo cuentan movimientos REALIZADOS o existencias distintas de 0. Una OS que verifico existencias sin stock deja
+    # un movimiento pendiente: ese material si debe recibir su inventario.
+    used = {m["product_id"][0] for m in search_read(
+        "stock.move", [["product_id", "in", ids], ["state", "=", "done"]], ["product_id"])}
+    used |= {q["product_id"][0] for q in search_read(
+        "stock.quant", [["product_id", "in", ids], ["location_id.usage", "=", "internal"], ["quantity", "!=", 0]],
+        ["product_id"])}
     stock_loc = ref("stock.stock_location_stock")
     vals, kept, zero = [], [], 0
     for r in data:
@@ -133,8 +138,10 @@ else:
     if vals:
         quants = call("stock.quant", "create", [vals], {"context": {"inventory_mode": True}})
         call("stock.quant", "action_apply_inventory", [quants])
-    print("   cargados: %d | con inventario 0: %d | no modificados porque ya tenian stock o movimientos: %d"
+    print("   cargados: %d | con inventario 0: %d | no modificados porque ya tenian stock o movimientos realizados: %d"
           % (len(vals), zero, len(kept)))
+    if kept and len(kept) <= 20:
+        print("   no modificados (revisar su stock en Inventario > Existencias):", ", ".join(kept))
 # ---------------------------------------------------------------- 7. Proveedor general
 # Permite generar la cotizacion / orden de compra desde la solicitud de una OS mientras no esten los proveedores
 # reales. Solo se asigna a materiales SIN proveedor (nunca reemplaza uno registrado). Precio = costo del Excel.

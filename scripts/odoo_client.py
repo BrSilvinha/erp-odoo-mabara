@@ -1,11 +1,12 @@
 """Cliente XML-RPC minimo para Odoo 19 (usa las credenciales de ../.env)."""
+import os
 import pathlib
 import xmlrpc.client
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ENV = dict(l.strip().split("=", 1) for l in ROOT.joinpath(".env").read_text(encoding="utf-8").splitlines() if "=" in l)
-URL = "http://localhost:8069"
-DB = ENV["ODOO_DB_NAME"]
+URL = os.environ.get("MABARA_URL", "http://localhost:8069")  # variables opcionales: solo para probar en una copia
+DB = os.environ.get("MABARA_DB", ENV["ODOO_DB_NAME"])
 LOGIN = ENV["ODOO_USER"]
 PWD = ENV["ODOO_USER_PASSWORD"]
 

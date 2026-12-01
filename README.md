@@ -167,7 +167,7 @@ docker compose down -v
 - **Si descargaste el ZIP:** descarga el ZIP nuevo, copia su contenido **encima de tu carpeta instalada** (reemplazando archivos) y haz doble clic en **`ACTUALIZAR.bat`** allí. No instales desde la carpeta nueva: tus claves están en `.env` y `config\odoo.conf` de la carpeta original.
 - Si cambiaste la contraseña del administrador en Odoo, ponla primero en `ODOO_USER_PASSWORD` del archivo `.env`.
 
-Qué cambia: los datos de cada material (incluidos costo y parámetros) se reemplazan por los de `data\materiales_257.csv`. El «Inventario actual» solo se carga en materiales sin stock ni movimientos. Las reglas de reabastecimiento conservan su modo.
+Qué cambia: los datos de cada material (incluidos costo y parámetros) se reemplazan por los de `data\materiales_257.csv`. El «Inventario actual» solo se carga en materiales sin stock ni movimientos realizados. Las reglas de reabastecimiento conservan su modo.
 
 ## 10. Contenido del proyecto
 
