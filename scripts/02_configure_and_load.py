@@ -135,4 +135,20 @@ else:
         call("stock.quant", "action_apply_inventory", [quants])
     print("   cargados: %d | con inventario 0: %d | no modificados porque ya tenian stock o movimientos: %d"
           % (len(vals), zero, len(kept)))
+# ---------------------------------------------------------------- 7. Proveedor general
+# Permite generar la cotizacion / orden de compra desde la solicitud de una OS mientras no esten los proveedores
+# reales. Solo se asigna a materiales SIN proveedor (nunca reemplaza uno registrado). Precio = costo del Excel.
+if os.environ.get("MABARA_SIN_STOCK") != "1":
+    print("== Proveedor general")
+    ids = search("res.partner", [["name", "=", "PROVEEDOR GENERAL"]])
+    supplier = ids[0] if ids else create("res.partner", {"name": "PROVEEDOR GENERAL", "company_type": "company",
+                                                          "supplier_rank": 1})
+    with_seller = {s["product_tmpl_id"][0] for s in search_read(
+        "product.supplierinfo", [["product_tmpl_id", "in", list(PROD.values())]], ["product_tmpl_id"])}
+    vals = [{"partner_id": supplier, "product_tmpl_id": PROD[r["codigo_maestro"]], "price": float(r["costo"]),
+             "min_qty": 0, "delay": round(float(r["lead_time_meses"]) * 30)}
+            for r in data if PROD[r["codigo_maestro"]] not in with_seller]
+    if vals:
+        call("product.supplierinfo", "create", [vals])
+    print("   asignado a %d materiales; %d ya tenian proveedor" % (len(vals), len(with_seller)))
 print("Listo.")

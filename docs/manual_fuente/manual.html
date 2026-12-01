@@ -50,7 +50,7 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
     <tr><td class="k">Organización</td><td>MABARA Contratistas Generales SCRL</td></tr>
     <tr><td class="k">Sistema</td><td>Odoo 19.0 Community con PostgreSQL 16, ejecutado en Docker</td></tr>
     <tr><td class="k">Acceso</td><td>http://localhost:8069</td></tr>
-    <tr><td class="k">Versión del documento</td><td>1.1</td></tr>
+    <tr><td class="k">Versión del documento</td><td>1.2</td></tr>
     <tr><td class="k">Fecha de emisión</td><td>30 de noviembre de 2026</td></tr>
     <tr><td class="k">Dirigido a</td><td>Áreas Comercial, Operaciones, Almacén y Compras; Administrador del sistema</td></tr>
   </table>
@@ -151,7 +151,8 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>Reglas de reabastecimiento</td><td><span class="st">Parcial</span></td><td>198 de 257. Los materiales MAT-0199 a MAT-0257 tienen ROP igual a 0 y no tienen regla. Las reglas nuevas se crean en modo manual (apartado 4.7).</td></tr>
 <tr><td>Fotografías</td><td><span class="st">Parcial</span></td><td>11 materiales con fotografía.</td></tr>
 <tr><td>Clasificación ABC</td><td><span class="st">Pendiente</span></td><td>La hoja de datos no la incluye.</td></tr>
-<tr><td>Ubicaciones, proveedores y clientes</td><td><span class="st">Pendiente</span></td><td>No forman parte de la hoja de datos (apartado 4).</td></tr>
+<tr><td>Proveedor</td><td><span class="st">General</span></td><td><b>PROVEEDOR GENERAL</b> asignado a los 257 materiales (precio igual al costo; plazo 7 días). Permite emitir órdenes de compra mientras se registran los proveedores reales.</td></tr>
+<tr><td>Ubicaciones y clientes</td><td><span class="st">Pendiente</span></td><td>No forman parte de la hoja de datos (apartado 4).</td></tr>
 <tr><td>Precio de venta</td><td><span class="st">Pendiente</span></td><td>El sistema muestra S/ 1.00 por defecto; la hoja de datos no lo incluye.</td></tr>
 </table>
 <div class="note"><b class="t">Materiales bajo el punto de reorden.</b> Según el inventario cargado, requieren reposición MAT-0005, precinto plástico tipo Excel (247 en stock; ROP 309), y MAT-0158, CIX cable NYY 3x1,5 mm2 100 m (2 en stock; ROP 3).</div>
@@ -164,8 +165,8 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <table>
 <tr><th style="width:7%">N.º</th><th>Dato</th><th style="width:25%">Obligatorio para operar</th><th style="width:24%">Responsable</th></tr>
 <tr><td>4.1</td><td>Ubicaciones del almacén</td><td>Recomendado</td><td>Almacén</td></tr>
-<tr><td>4.2</td><td>Proveedores</td><td>Sí, para comprar</td><td>Compras</td></tr>
-<tr><td>4.3</td><td>Precio y plazo por proveedor y material</td><td>Sí, para cotizar</td><td>Compras</td></tr>
+<tr><td>4.2</td><td>Proveedores reales</td><td>No; existe uno general</td><td>Compras</td></tr>
+<tr><td>4.3</td><td>Precio y plazo por proveedor real</td><td>Recomendado</td><td>Compras</td></tr>
 <tr><td>4.4</td><td>Clientes</td><td>Sí, para crear una OS</td><td>Comercial</td></tr>
 <tr><td>4.5</td><td>Ajuste del stock por conteo físico</td><td>Ya cargado; solo correcciones</td><td>Almacén (conteo físico)</td></tr>
 <tr><td>4.6</td><td>Clasificación ABC</td><td>No</td><td>Administrador</td></tr>
@@ -183,7 +184,8 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <div class="fig"><img src="img/r10_ubicacion_nueva.png"><div class="cap">Figura 4. Formulario de ubicación nueva.</div></div>
 
 <h3>4.2 Proveedores y 4.4 Clientes</h3>
-<p>Ambos se registran en el mismo formulario de contactos.</p>
+<p>Ambos se registran en el mismo formulario de contactos. Para crear una Orden de Servicio se necesita al menos un cliente.</p>
+<div class="note"><b class="t">Proveedor general.</b> El sistema trae <b>PROVEEDOR GENERAL</b> en todos los materiales. Cuando registre un proveedor real en un material, quite la línea del proveedor general en ese material; de lo contrario se generará también una cotización para él.</div>
 <ol>
 <li>Para proveedores ingrese a <b>Compras ▸ Proveedores</b>; para clientes, a <b>Ventas ▸ Clientes</b>. Pulse <b>Nuevo</b>.</li>
 <li>Seleccione <b>Empresa</b>, escriba el nombre y el <b>RUC</b> en el campo «Número de Identificación».</li>
@@ -199,8 +201,7 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <li>Seleccione el <b>Proveedor</b>; registre la <b>Cantidad</b> mínima, el <b>Precio unitario</b> y el <b>Plazo de entrega</b> en días. El lead time de la hoja de datos (0.23 meses) equivale a 7 días.</li>
 <li>Registre al menos dos proveedores por material para poder comparar cotizaciones.</li>
 </ol>
-<div class="fig"><img src="img/r2_tab_Compras.png"><div class="cap">Figura 6. Pestaña Compras de un material, sin proveedores registrados.</div></div>
-<div class="note"><b class="t">Importante.</b> Sin proveedores no es posible generar cotizaciones desde una Solicitud de Compra ni reponer automáticamente. Es el primer dato que bloquea el flujo de compras. Con 257 materiales conviene preparar una hoja (material, proveedor, precio, plazo) y cargarla de una sola vez.</div>
+<div class="fig"><img src="img/r2_tab_Compras.png"><div class="cap">Figura 6. Pestaña Compras de un material con el proveedor general.</div></div>
 
 <h3>4.5 Ajuste del stock por conteo físico</h3>
 <p>El inventario actual ya está cargado. Use este procedimiento cuando el conteo físico difiera de lo registrado.</p>
@@ -282,7 +283,7 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <div class="fig"><img src="img/r7_os.png"><div class="cap">Figura 10. Formulario de una Orden de Servicio nueva (requiere un cliente, apartado 4.4).</div></div>
 
 <h2 class="pb">7. Procedimientos paso a paso</h2>
-<div class="note"><b class="t">Requisito previo.</b> Los procedimientos requieren un cliente y proveedores con precios (apartado 4). Las cantidades de los ejemplos son ilustrativas: compare con el stock actual de cada material. Los ejemplos usan los materiales MAT-0001, MAT-0002, MAT-0003 y MAT-0006.</div>
+<div class="note"><b class="t">Requisito previo.</b> Los procedimientos requieren un cliente (apartado 4.4); el proveedor general ya está registrado. Las cantidades de los ejemplos son ilustrativas: compare con el stock actual de cada material. Los ejemplos usan los materiales MAT-0001, MAT-0002, MAT-0003 y MAT-0006.</div>
 <h3>7.1 Escenario A – Servicio con stock disponible</h3>
 <ol>
 <li><b>Comercial:</b> Ventas ▸ Órdenes de Servicio ▸ <b>Nuevo</b>. Indique cliente, descripción del servicio y los materiales (por ejemplo, MAT-0001 300 m, MAT-0002 100 bolsas, MAT-0003 50 unidades).</li>
@@ -364,12 +365,13 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>Figuras 4 a 9 del documento de diseño (capturas de Odoo)</td><td><span class="st">Parcial</span></td><td>No se reprodujeron una por una.</td></tr>
 <tr><td>Contabilidad</td><td><span class="st">Parcial</span></td><td>Instalada con localización de Perú (IGV 18 %); sin configuración a fondo.</td></tr>
 <tr><td>Inventario actual</td><td><span class="st">Cumple</span></td><td>Cargado desde la hoja de datos.</td></tr>
+<tr><td>Proveedor para órdenes de compra</td><td><span class="st">Cumple</span></td><td>Proveedor general; ciclo OS, compra, recepción, entrega y cierre probado.</td></tr>
 <tr><td>Ubicaciones, proveedores y clientes reales</td><td><span class="st">Pendiente</span></td><td>Pendientes de carga (apartado 4).</td></tr>
 </table>
 
 <h2>10. Limitaciones conocidas</h2>
 <ul>
-<li>Mientras no se carguen proveedores y clientes (apartado 4), el flujo de Órdenes de Servicio y compras no puede ejecutarse de punta a punta.</li>
+<li>Las compras se emiten a un proveedor general con precio igual al costo de la hoja de datos; para precios reales y comparación de cotizaciones registre al menos dos proveedores reales.</li>
 <li>La clasificación ABC está vacía hasta definir su fuente.</li>
 <li>El costo unitario está rotulado como simulado en la hoja de datos y debe confirmarse.</li>
 <li>59 materiales (MAT-0199 a MAT-0257) no tienen regla de reabastecimiento porque su ROP es 0.</li>

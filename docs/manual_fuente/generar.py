@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "Manual_de_usuario_ERP_MABARA.pdf"
-VERSION = "Versión 1.1 - 30 de noviembre de 2026"
+VERSION = "Versión 1.2 - 30 de noviembre de 2026"
 
 src = (HERE / "manual.html").read_text(encoding="utf-8")
 part = lambda tag: re.search(r"<!--%s-->(.*?)<!--/%s-->" % (tag, tag), src, re.S).group(1)

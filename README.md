@@ -57,7 +57,7 @@ El script hace, en orden:
 2. Levanta PostgreSQL 16 y Odoo 19.0 con Docker Compose (la primera vez descarga ~3.5 GB).
 3. Crea la base de datos `mabara_erp` (idioma es_PE, país Perú, moneda PEN).
 4. Instala los módulos: Inventario, Compras, Ventas, Contabilidad (localización Perú), acuerdos de compra y los dos módulos del proyecto (`mabara_service_order`, `mabara_theme`).
-5. Carga los datos reales: 13 familias, **257 materiales** de `data\materiales_257.csv` (MABARA_257.xlsx) con sus parámetros EOQ/SS/ROP, y 198 reglas de reabastecimiento (modo manual) y el **inventario actual** (253 materiales con stock). **No** crea proveedores, clientes, ubicaciones ni órdenes de servicio.
+5. Carga los datos reales: 13 familias, **257 materiales** de `data\materiales_257.csv` (MABARA_257.xlsx) con sus parámetros EOQ/SS/ROP, y 198 reglas de reabastecimiento (modo manual) y el **inventario actual** (253 materiales con stock). Asigna un **PROVEEDOR GENERAL** a los materiales sin proveedor. **No** crea clientes, ubicaciones ni órdenes de servicio.
 6. **Solo con `-Demo`:** crea datos de prueba (ubicaciones, 2 proveedores, cliente y stock) y ejecuta los escenarios A–H y las pruebas de políticas, y escribe el resultado en `evidencias\escenarios.md`.
 
 Para probar el flujo completo sin cargar datos reales, ejecuta `powershell -ExecutionPolicy Bypass -File scripts\setup_all.ps1 -Reset -Demo`. **No uses `-Demo` con datos reales.** Para operar con datos reales, carga lo que falta siguiendo el manual (`docs\Manual_de_usuario_ERP_MABARA.pdf`, sección 4).
@@ -182,7 +182,7 @@ docker-compose.yml            Odoo 19.0 + PostgreSQL 16 (volúmenes persistentes
 ```
 
 **Importante:**
-- Se cargan los 257 materiales reales (`data\materiales_257.csv`). Faltan por cargar ubicaciones, proveedores con precios, clientes y la clasificación ABC (ver el manual, sección 4). El costo unitario del Excel está rotulado «sim.» (simulado): confirmar que es real.
+- Se cargan los 257 materiales reales (`data\materiales_257.csv`). Faltan por cargar ubicaciones, los proveedores reales con sus precios, clientes y la clasificación ABC (ver el manual, sección 4). El costo unitario del Excel está rotulado «sim.» (simulado): confirmar que es real.
 - Los datos de prueba (ubicaciones, proveedores, cliente, stock) solo se crean con `-Demo` (`scripts\06_demo_data.py`).
 - Con los proveedores cargados, activa la reposición automática con `python scripts\07_activar_reabastecimiento.py`.
 - El documento académico base (`ERP.pdf`) **no** está en el repositorio.
