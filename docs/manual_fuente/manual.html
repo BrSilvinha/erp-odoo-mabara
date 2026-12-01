@@ -50,8 +50,8 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
     <tr><td class="k">Organización</td><td>MABARA Contratistas Generales SCRL</td></tr>
     <tr><td class="k">Sistema</td><td>Odoo 19.0 Community con PostgreSQL 16, ejecutado en Docker</td></tr>
     <tr><td class="k">Acceso</td><td>http://localhost:8069</td></tr>
-    <tr><td class="k">Versión del documento</td><td>1.2</td></tr>
-    <tr><td class="k">Fecha de emisión</td><td>30 de noviembre de 2026</td></tr>
+    <tr><td class="k">Versión del documento</td><td>1.3</td></tr>
+    <tr><td class="k">Fecha de emisión</td><td>1 de diciembre de 2026</td></tr>
     <tr><td class="k">Dirigido a</td><td>Áreas Comercial, Operaciones, Almacén y Compras; Administrador del sistema</td></tr>
   </table>
 </div>
@@ -139,7 +139,7 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 </table>
 
 <h2 class="pb">3. Estado actual de los datos</h2>
-<p>Al 30 de noviembre de 2026 el sistema contiene el maestro de materiales de MABARA con su inventario actual (fuente: <code>MABARA_257.xlsx</code>, versión del 30 de noviembre). Los proveedores, clientes y documentos que registre cada equipo se conservan al actualizar.</p>
+<p>Tras instalar o actualizar, el sistema contiene el maestro de materiales de MABARA con su inventario actual (fuente: <code>MABARA_257.xlsx</code>, versión del 30 de noviembre). No contiene documentos ni clientes: la actualización empieza con la base limpia.</p>
 <table>
 <tr><th>Dato</th><th style="width:16%">Estado</th><th>Detalle</th></tr>
 <tr><td>Materiales (MAT-0001 a MAT-0257)</td><td><span class="st">Cargado</span></td><td>Descripción estándar, familia, unidad de medida y costo unitario.</td></tr>
@@ -148,7 +148,7 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>Familias de materiales</td><td><span class="st">Cargado</span></td><td>13 familias.</td></tr>
 <tr><td>Unidades de medida</td><td><span class="st">Cargado</span></td><td>unidad, m, bolsa x100 y unidad (tubo).</td></tr>
 <tr><td>Parámetros de inventario</td><td><span class="st">Cargado</span></td><td>Demanda anual y mensual, desviación estándar mensual, costo por pedido, tasa de mantenimiento, lead time, factor Z, EOQ, stock de seguridad y ROP.</td></tr>
-<tr><td>Reglas de reabastecimiento</td><td><span class="st">Parcial</span></td><td>198 de 257. Los materiales MAT-0199 a MAT-0257 tienen ROP igual a 0 y no tienen regla. Las reglas nuevas se crean en modo manual (apartado 4.7).</td></tr>
+<tr><td>Reglas de reabastecimiento</td><td><span class="st">Cargado</span></td><td>257 reglas. En 59 materiales de baja demanda el stock de seguridad y el ROP son 0 según la hoja de datos. Modo manual (apartado 4.7).</td></tr>
 <tr><td>Fotografías</td><td><span class="st">Parcial</span></td><td>11 materiales con fotografía.</td></tr>
 <tr><td>Clasificación ABC</td><td><span class="st">Pendiente</span></td><td>La hoja de datos no la incluye.</td></tr>
 <tr><td>Proveedor</td><td><span class="st">General</span></td><td><b>PROVEEDOR GENERAL</b> asignado a los 257 materiales (precio igual al costo; plazo 7 días). Permite emitir órdenes de compra mientras se registran los proveedores reales.</td></tr>
@@ -374,7 +374,7 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <li>Las compras se emiten a un proveedor general con precio igual al costo de la hoja de datos; para precios reales y comparación de cotizaciones registre al menos dos proveedores reales.</li>
 <li>La clasificación ABC está vacía hasta definir su fuente.</li>
 <li>El costo unitario está rotulado como simulado en la hoja de datos y debe confirmarse.</li>
-<li>59 materiales (MAT-0199 a MAT-0257) no tienen regla de reabastecimiento porque su ROP es 0.</li>
+<li>59 materiales (MAT-0199 a MAT-0257) tienen ROP 0: el sistema no sugiere reponerlos mientras su stock no sea negativo.</li>
 <li>Las fórmulas de EOQ, SS y ROP se usan como verificación: el sistema no las recalcula automáticamente cada mes.</li>
 <li>El repositorio del proyecto es privado; instalar el sistema en otro equipo requiere acceso y se ha probado la instalación completa solo en el equipo de desarrollo.</li>
 </ul>
@@ -405,9 +405,9 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><th style="width:34%">Archivo</th><th>Función</th></tr>
 <tr><td>scripts/setup_all.ps1</td><td>Instala y configura todo con un solo comando. El parámetro <code>-Reset</code> reconstruye desde cero; <code>-Demo</code> agrega datos y escenarios de prueba.</td></tr>
 <tr><td>scripts/00_init_env.ps1 · 01_create_db.py</td><td>Generan las claves y crean la base de datos.</td></tr>
-<tr><td>scripts/02_configure_and_load.py</td><td>Aplica los ajustes y carga familias, unidades, los 257 materiales con sus parámetros, las reglas de reabastecimiento y el inventario actual. Sirve para instalar y para actualizar.</td></tr>
+<tr><td>scripts/02_configure_and_load.py</td><td>Aplica los ajustes y carga familias, unidades, los 257 materiales con sus parámetros, las reglas de reabastecimiento y el inventario actual y el proveedor general.</td></tr>
 <tr><td>data/materiales_257.csv</td><td>Maestro de materiales, convertido de <code>MABARA_257.xlsx</code>; fuente de la carga.</td></tr>
-<tr><td>INSTALAR.bat · INICIAR.bat · ACTUALIZAR.bat</td><td>Instalación, encendido y actualización de datos con doble clic.</td></tr>
+<tr><td>INSTALAR.bat · INICIAR.bat · ACTUALIZAR.bat</td><td>Instalación, encendido y actualización (con base nueva) con doble clic.</td></tr>
 <tr><td>docs/manual_fuente/</td><td>Fuente de este manual, capturas y generador del PDF.</td></tr>
 <tr><td>scripts/05_load_product_images.py</td><td>Asocia las fotografías de la carpeta de imágenes con los materiales por nombre.</td></tr>
 <tr><td>scripts/07_activar_reabastecimiento.py</td><td>Cambia las reglas a modo automático.</td></tr>
@@ -420,29 +420,19 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <h3>B.1 Requisitos</h3>
 <p>Windows con Docker Desktop, Git y Python. El procedimiento completo de instalación en otro equipo está en el archivo <code>README.md</code> del repositorio.</p>
 <h3>B.2 Actualizar una instalación existente</h3>
-<p>La actualización <b>no borra nada</b>: conserva Órdenes de Servicio, proveedores, clientes, compras y movimientos. Antes de cambiar datos guarda una copia de seguridad en la carpeta <code>respaldos</code>.</p>
-<h4>Si instaló con Git</h4>
-<ol><li>Abra Docker Desktop y espere «Engine running».</li>
-<li>Primera vez: en la carpeta del proyecto ejecute <code>git pull</code> para obtener <code>ACTUALIZAR.bat</code>.</li>
-<li>Doble clic en <code>ACTUALIZAR.bat</code>.</li></ol>
-<h4>Si instaló desde un ZIP</h4>
-<ol><li>Descargue el ZIP nuevo (Code ▸ Download ZIP) y descomprímalo.</li>
-<li>Copie su contenido <b>encima de la carpeta ya instalada</b>, reemplazando los archivos. No instale desde la carpeta nueva: los archivos <code>.env</code> y <code>config\odoo.conf</code> de la carpeta original contienen las claves de su base.</li>
-<li>Doble clic en <code>ACTUALIZAR.bat</code> en la carpeta original.</li></ol>
-<h4>Qué cambia y qué se conserva</h4>
-<table>
-<tr><th style="width:42%">Dato</th><th>Comportamiento</th></tr>
-<tr><td>Datos del material (descripción, familia, costo, parámetros, códigos)</td><td>Se reemplazan por los de la hoja de datos, incluso si se editaron a mano.</td></tr>
-<tr><td>Inventario actual</td><td>Solo se carga en materiales sin stock ni movimientos realizados (una verificación pendiente de una OS no lo impide). No sobrescribe operaciones registradas.</td></tr>
-<tr><td>Reglas de reabastecimiento</td><td>Conservan su modo manual o automático.</td></tr>
-<tr><td>Documentos, proveedores y clientes</td><td>No se tocan.</td></tr>
-</table>
+<div class="note"><b class="t">Atención.</b> La actualización <b>empieza de cero</b>: borra Órdenes de Servicio, compras, clientes, proveedores y movimientos, y carga de nuevo materiales, inventario, reglas y proveedor general. Antes pide escribir <b>SI</b> y guarda una copia de seguridad en la carpeta <code>respaldos</code>.</div>
+<ol>
+<li>Con Git: ejecute <code>git pull</code> en la carpeta del proyecto. Con ZIP: descargue el ZIP nuevo y copie su contenido <b>encima de la carpeta ya instalada</b>.</li>
+<li>Abra Docker Desktop y espere «Engine running».</li>
+<li>Doble clic en <code>ACTUALIZAR.bat</code>, escriba <b>SI</b> y espere de 10 a 20 minutos sin cerrar la ventana.</li>
+<li>Registre al menos un cliente en <b>Ventas ▸ Clientes</b> antes de crear una Orden de Servicio.</li>
+</ol>
 <h3>B.3 Comandos habituales</h3>
 <table>
 <tr><th style="width:42%">Acción</th><th>Comando (desde la carpeta del proyecto)</th></tr>
 <tr><td>Encender el sistema</td><td><code>docker compose up -d</code></td></tr>
 <tr><td>Apagar el sistema</td><td><code>docker compose stop</code></td></tr>
-<tr><td>Actualizar datos sin borrar</td><td><code>ACTUALIZAR.bat</code></td></tr>
+<tr><td>Actualizar (borra y recarga)</td><td><code>ACTUALIZAR.bat</code></td></tr>
 <tr><td>Instalar o reconstruir con los 257 materiales</td><td><code>powershell -ExecutionPolicy Bypass -File scripts\setup_all.ps1 -Reset</code></td></tr>
 <tr><td>Reconstruir con datos de prueba y escenarios</td><td>El comando anterior con <code>-Demo</code> al final</td></tr>
 <tr><td>Activar reabastecimiento automático</td><td><code>python scripts/07_activar_reabastecimiento.py</code></td></tr>

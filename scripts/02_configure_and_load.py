@@ -101,12 +101,27 @@ for r in data:
         call("product.template", "action_apply_inventory_policy", [[PROD[r["codigo_maestro"]]]])
     else:
         skipped.append(r["codigo_maestro"])
+# Materiales con ROP = 0 (demanda muy baja): tambien tienen su regla, minimo 0 y maximo = EOQ
+if skipped:
+    tmpl_ids = [PROD[c] for c in skipped]
+    variants = {p["product_tmpl_id"][0]: p["id"] for p in
+                search_read("product.product", [["product_tmpl_id", "in", tmpl_ids]], ["product_tmpl_id"])}
+    ruled = {o["product_id"][0] for o in search_read(
+        "stock.warehouse.orderpoint", [["product_id", "in", list(variants.values())]], ["product_id"])}
+    wh = search("stock.warehouse", [], limit=1)[0]
+    loc = ref("stock.stock_location_stock")
+    eoq = {PROD[r["codigo_maestro"]]: float(r["eoq"]) for r in data}
+    nuevas = [{"product_id": variants[t], "warehouse_id": wh, "location_id": loc, "product_min_qty": 0,
+               "product_max_qty": eoq[t], "trigger": "manual", "route_id": buy[0]}
+              for t in tmpl_ids if variants[t] not in ruled]
+    if nuevas:
+        call("stock.warehouse.orderpoint", "create", [nuevas])
 ops = search("stock.warehouse.orderpoint", [])
 new_ops = [o for o in ops if o not in existing]
 manual = new_ops + [o for o, t in existing.items() if t == "manual"]
 if manual:  # nuevas en manual; las que ya existian conservan el disparador que tenian
     write("stock.warehouse.orderpoint", manual, {"trigger": "manual"})
-print("  ", len(ops), "reglas (%d nuevas en modo manual); sin regla por ROP = 0 en el Excel: %d"
+print("  ", len(ops), "reglas (%d nuevas en modo manual); de ellas con ROP = 0 en el Excel: %d"
       % (len(new_ops), len(skipped)))
 
 # ---------------------------------------------------------------- 6. Inventario actual

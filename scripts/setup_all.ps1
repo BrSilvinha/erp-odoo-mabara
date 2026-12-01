@@ -22,6 +22,7 @@ do { Start-Sleep 3; try { $ok = (Invoke-WebRequest http://localhost:8069/web/log
 
 if ($Demo) { $env:MABARA_SIN_STOCK = "1" } else { $env:MABARA_SIN_STOCK = "" }
 python scripts/02_configure_and_load.py
+if ($LASTEXITCODE -ne 0) { Write-Host "[ERROR] Fallo la carga de datos"; exit 1 }
 python scripts/05_load_product_images.py
 if ($Demo) {
     # Opcional: datos de prueba (NO reales) y escenarios A-H
