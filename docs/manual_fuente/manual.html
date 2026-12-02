@@ -42,78 +42,54 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <!--COVER-->
 <div class="cover">
   <img class="logo" src="img/logo_color.png">
-  <div class="kicker">Documentación del sistema</div>
+  <div class="kicker">Guía de uso</div>
   <h1>Manual de usuario</h1>
   <p class="sub"><b>Sistema ERP MABARA</b></p>
-  <p class="desc">Gestión de Servicios, Compras e Inventario con política de reposición ABC, EOQ, stock de seguridad y punto de reorden</p>
+  <p class="desc">Órdenes de Servicio, Compras e Inventario de materiales</p>
   <table class="ctrl">
     <tr><td class="k">Organización</td><td>MABARA Contratistas Generales SCRL</td></tr>
-    <tr><td class="k">Sistema</td><td>Odoo 19.0 Community con PostgreSQL 16, ejecutado en Docker</td></tr>
-    <tr><td class="k">Acceso</td><td>http://localhost:8069</td></tr>
-    <tr><td class="k">Versión del documento</td><td>1.3</td></tr>
+        <tr><td class="k">Dirección del sistema</td><td>http://localhost:8069</td></tr>
+    <tr><td class="k">Versión del documento</td><td>1.5</td></tr>
     <tr><td class="k">Fecha de emisión</td><td>1 de diciembre de 2026</td></tr>
-    <tr><td class="k">Dirigido a</td><td>Áreas Comercial, Operaciones, Almacén y Compras; Administrador del sistema</td></tr>
+    <tr><td class="k">Dirigido a</td><td>Comercial, Jefe de Operaciones, Almacén, Compras y Administrador</td></tr>
   </table>
 </div>
 <!--/COVER-->
 
 <!--BODY-->
-<h2 style="margin-top:0">Contenido</h2>
-<table class="toc">
-<tr><td class="n">1</td><td>Introducción</td></tr>
-<tr><td class="n">2</td><td>Acceso al sistema y navegación</td></tr>
-<tr><td class="n">3</td><td>Estado actual de los datos</td></tr>
-<tr><td class="n">4</td><td>Puesta en marcha: datos por cargar, paso a paso</td></tr>
-<tr><td class="n">5</td><td>Maestro de materiales y política de inventario</td></tr>
-<tr><td class="n">6</td><td>Flujo operativo integrado</td></tr>
-<tr><td class="n">7</td><td>Procedimientos paso a paso</td></tr>
-<tr><td class="n">8</td><td>Políticas operativas y controles del sistema</td></tr>
-<tr><td class="n">9</td><td>Estado de cumplimiento de los requerimientos</td></tr>
-<tr><td class="n">10</td><td>Limitaciones conocidas</td></tr>
-<tr><td class="n">A</td><td>Anexo A. Componentes desarrollados para MABARA</td></tr>
-<tr><td class="n">B</td><td>Anexo B. Instalación, actualización de datos y mantenimiento</td></tr>
-<tr><td class="n">C</td><td>Anexo C. Glosario</td></tr>
-</table>
-
 <h2 class="pb">1. Introducción</h2>
 <h3>1.1 Propósito</h3>
-<p>Este manual describe el uso del sistema ERP de MABARA Contratistas Generales SCRL. El sistema integra tres procesos: la gestión de servicios (Órdenes de Servicio), las compras y el control de inventario de materiales eléctricos. Su objetivo es que todo material requerido por un servicio quede registrado, verificado contra el stock, abastecido cuando falta, recibido y despachado con trazabilidad completa.</p>
-<h3>1.2 Alcance</h3>
-<p>El manual cubre el acceso, la navegación, el maestro de materiales, el flujo de doce etapas definido en el documento de diseño, los procedimientos de cada área, las políticas operativas, la carga de los datos pendientes y los componentes desarrollados específicamente para MABARA.</p>
-<h3>1.3 Principio de funcionamiento</h3>
+<p>Este manual explica cómo se usa el sistema ERP de MABARA Contratistas Generales SCRL y qué hace cada persona dentro de él. El sistema junta tres procesos: las Órdenes de Servicio, las compras y el control de inventario de materiales. Con él, todo material que necesita un servicio queda registrado, verificado contra el stock y, si falta, comprado con seguimiento hasta que se entrega.</p>
+<h3>1.2 Cómo funciona</h3>
 <p>Una <b>Orden de Servicio (OS)</b> lista los materiales que necesita un trabajo. Almacén verifica las existencias:</p>
 <ul>
-<li><b>Escenario A – stock suficiente:</b> los materiales se reservan y se despachan a la OS.</li>
-<li><b>Escenario B – stock insuficiente:</b> se genera una Solicitud de Compra por el faltante, que se aprueba, se cotiza con proveedores, se convierte en Orden de Compra, se recibe en almacén y luego se despacha.</li>
+<li><b>Hay stock suficiente:</b> los materiales se reservan y se entregan a la OS.</li>
+<li><b>Falta stock:</b> se genera una Solicitud de Compra por lo que falta. Compras la aprueba, pide cotizaciones, emite la Orden de Compra y Almacén recibe los materiales. Luego se entregan a la OS.</li>
 </ul>
-<p>Adicionalmente, cada material tiene un punto de reorden (ROP) y una cantidad económica de pedido (EOQ), de modo que el sistema puede reponer el stock de forma automática antes de que se agote.</p>
-<h3>1.4 Roles que intervienen</h3>
+<p>Además, cada material tiene un <b>punto de reorden</b> y una <b>cantidad económica de pedido</b>, para saber cuándo conviene volver a pedirlo y cuánto (apartado 3.3).</p>
+<h3>1.3 Roles</h3>
 <table>
-<tr><th style="width:26%">Rol</th><th>Responsabilidad en el sistema</th></tr>
-<tr><td>Área Comercial</td><td>Registra la solicitud de servicio y la corrige cuando es observada.</td></tr>
-<tr><td>Jefe de Operaciones</td><td>Revisa la solicitud, emite la OS y asigna responsable o cuadrilla.</td></tr>
-<tr><td>Almacén</td><td>Verifica existencias, despacha, recibe mercadería, registra devoluciones y solicita códigos nuevos de material.</td></tr>
-<tr><td>Compras</td><td>Revisa y aprueba solicitudes de compra, solicita cotizaciones y emite órdenes de compra.</td></tr>
-<tr><td>Administrador</td><td>Mantiene el maestro de materiales, asigna códigos nuevos y administra usuarios y ajustes. Hereda los cuatro roles anteriores.</td></tr>
+<tr><th style="width:26%">Rol</th><th>Qué hace en el sistema</th></tr>
+<tr><td>Comercial</td><td>Registra la solicitud de servicio y la corrige cuando el Jefe de Operaciones la observa.</td></tr>
+<tr><td>Jefe de Operaciones</td><td>Revisa la solicitud, emite la OS, asigna responsable o cuadrilla, registra la ejecución del servicio y cierra la OS.</td></tr>
+<tr><td>Almacén</td><td>Verifica existencias, reserva y despacha los materiales, genera la solicitud de compra, recibe la mercadería, registra devoluciones y pide códigos nuevos de material.</td></tr>
+<tr><td>Compras</td><td>Revisa y aprueba las solicitudes de compra, pide cotizaciones a los proveedores y confirma las órdenes de compra.</td></tr>
+<tr><td>Administrador</td><td>Crea los códigos nuevos en el maestro de materiales y administra los usuarios. Puede hacer también todo lo de los otros roles.</td></tr>
 </table>
-<p>Estos roles están configurados en el sistema: cada usuario solo ve y puede pulsar los botones de su rol (apartado 2.5).</p>
-<h3>1.5 Convenciones</h3>
+<p>Cada usuario ve y puede pulsar solo los botones de su rol (apartado 2.5).</p>
+<h3>1.4 Convenciones</h3>
 <ul>
 <li>Las rutas de menú se escriben con el símbolo ▸ (por ejemplo, Inventario ▸ Productos).</li>
 <li>Los nombres de botones, campos y estados se escriben en <b>negrita</b>.</li>
-<li>Los comandos y nombres de archivo se escriben con <code>tipografía de código</code>.</li>
 </ul>
 
-<h2 class="pb">2. Acceso al sistema y navegación</h2>
+<h2 class="pb">2. Ingreso y navegación</h2>
 <h3>2.1 Ingreso</h3>
-<table>
-<tr><th style="width:30%">Dato</th><th>Valor</th></tr>
-<tr><td>Dirección</td><td>http://localhost:8069, desde Google Chrome o Microsoft Edge</td></tr>
-<tr><td>Usuario</td><td>admin@mabara.demo</td></tr>
-<tr><td>Clave</td><td>Se encuentra en el archivo <code>.env</code> del proyecto, en la línea <code>ODOO_USER_PASSWORD</code>. La genera el instalador.</td></tr>
-</table>
-<p>Además del administrador, la instalación crea un usuario por rol, todos con la misma clave del administrador (apartado 2.5).</p>
-<div class="note"><b class="t">Recomendación.</b> Antes de operar con datos reales, cambie las claves (Configuración ▸ Usuarios) y cree un usuario por persona, asignándole el rol que le corresponde.</div>
+<ol>
+<li>Abra Google Chrome o Microsoft Edge y entre a la dirección del sistema: <b>http://localhost:8069</b>.</li>
+<li>Escriba su usuario y su clave (el Administrador se los entrega; los usuarios se listan en el apartado 2.5).</li>
+<li>Pulse <b>Iniciar sesión</b>.</li>
+</ol>
 <h3>2.2 Estructura de pantalla</h3>
 <p>La barra superior muestra el logotipo de MABARA y seis secciones: <b>Inventario, Ventas, Compras, Contabilidad, Informes y Configuración</b>. A la izquierda hay un menú lateral con accesos a Inventario, Información general, Operaciones, Productos, Informes y Configuración.</p>
 <div class="fig"><img src="img/r1_productos.png"><div class="cap">Figura 1. Pantalla principal: barra superior, menú lateral y lista de materiales.</div></div>
@@ -135,24 +111,22 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>Ver cotizaciones y órdenes de compra</td><td>Compras ▸ Solicitudes de cotización / Órdenes de compra</td></tr>
 <tr><td>Validar una recepción o un despacho</td><td>Inventario ▸ Transferencias</td></tr>
 <tr><td>Consultar el stock o registrar un conteo</td><td>Inventario ▸ Existencias</td></tr>
-<tr><td>Consultar parámetros de un material (EOQ, SS, ROP)</td><td>Inventario ▸ Productos ▸ abrir el material</td></tr>
-<tr><td>Consultar las reglas de reposición</td><td>Inventario ▸ Reabastecimiento</td></tr>
+<tr><td>Consultar los datos de un material (EOQ, stock de seguridad, punto de reorden)</td><td>Inventario ▸ Productos ▸ abrir el material</td></tr>
+<tr><td>Ver qué materiales conviene reponer</td><td>Inventario ▸ Reabastecimiento</td></tr>
 <tr><td>Pedir un código para un material no registrado</td><td>Inventario ▸ Solicitudes de código de material</td></tr>
 </table>
-
 <h3>2.5 Usuarios y roles</h3>
-<p>La instalación crea estos usuarios de ejemplo. Su clave es la del administrador (archivo <code>.env</code>, línea <code>ODOO_USER_PASSWORD</code>).</p>
 <table>
-<tr><th style="width:30%">Usuario</th><th style="width:24%">Rol</th><th>Qué hace en el flujo</th></tr>
-<tr><td>comercial@mabara.demo</td><td>Comercial</td><td>Crea la solicitud de servicio (OS en Solicitud) y la reenvía corregida cuando el Jefe de Operaciones la observa.</td></tr>
-<tr><td>operaciones@mabara.demo</td><td>Jefe de Operaciones</td><td>Emite la OS o solicita su corrección, asigna responsable o cuadrilla, registra la ejecución, cierra o cancela la OS.</td></tr>
-<tr><td>almacen@mabara.demo</td><td>Almacén</td><td>Verifica existencias y reserva, reintenta la reserva, genera y envía la solicitud de compra, despacha, recibe mercadería, devuelve materiales no usados y solicita códigos nuevos.</td></tr>
-<tr><td>compras@mabara.demo</td><td>Compras</td><td>Aprueba o devuelve la solicitud de compra, solicita cotizaciones, confirma las órdenes de compra y gestiona proveedores.</td></tr>
-<tr><td>admin@mabara.demo</td><td>Administrador</td><td>Todo lo anterior, más crear códigos en el maestro, administrar usuarios y ajustes.</td></tr>
+<tr><th style="width:30%">Usuario</th><th style="width:22%">Rol</th><th>Qué hace en el flujo</th></tr>
+<tr><td>comercial@mabara.demo</td><td>Comercial</td><td>Crea la solicitud de servicio y la reenvía corregida cuando el Jefe de Operaciones la observa.</td></tr>
+<tr><td>operaciones@mabara.demo</td><td>Jefe de Operaciones</td><td>Emite la OS o pide su corrección, asigna responsable o cuadrilla, registra la ejecución, cierra o cancela la OS.</td></tr>
+<tr><td>almacen@mabara.demo</td><td>Almacén</td><td>Verifica existencias y reserva, genera y envía la solicitud de compra, despacha, recibe mercadería, devuelve materiales no usados y pide códigos nuevos.</td></tr>
+<tr><td>compras@mabara.demo</td><td>Compras</td><td>Aprueba o devuelve la solicitud de compra, pide cotizaciones y confirma las órdenes de compra.</td></tr>
+<tr><td>admin@mabara.demo</td><td>Administrador</td><td>Todo lo anterior, más crear códigos en el maestro y administrar usuarios.</td></tr>
 </table>
-<p>Botones por rol:</p>
+<p>Botones que puede pulsar cada rol:</p>
 <table>
-<tr><th style="width:36%">Documento y botón</th><th>Rol que puede pulsarlo</th></tr>
+<tr><th style="width:62%">Documento y botón</th><th>Rol</th></tr>
 <tr><td>OS: Emitir OS · Solicitar corrección</td><td>Jefe de Operaciones</td></tr>
 <tr><td>OS: Reenviar corregida</td><td>Comercial</td></tr>
 <tr><td>OS: Verificar existencias y reservar · Reintentar reserva · Generar solicitud de compra · Devolver materiales no utilizados</td><td>Almacén</td></tr>
@@ -162,331 +136,196 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>Solicitud de código: Solicitar código</td><td>Almacén</td></tr>
 <tr><td>Solicitud de código: Crear código en el maestro · Comunicar disponibilidad</td><td>Administrador</td></tr>
 </table>
-<div class="note"><b class="t">Control.</b> Si un usuario intenta una acción de otro rol, el sistema muestra el mensaje «Esta acción corresponde a: …» y no la ejecuta. Para crear un usuario nuevo: Configuración ▸ Usuarios ▸ Nuevo, y en la pestaña de permisos de acceso, sección <b>Roles MABARA</b>, marque el rol.</div>
+<p>Si un usuario intenta una acción que corresponde a otro rol, el sistema muestra el mensaje «Esta acción corresponde a: …» y no la ejecuta.</p>
 
-<h2 class="pb">3. Estado actual de los datos</h2>
-<p>Tras instalar o actualizar, el sistema contiene el maestro de materiales de MABARA con su inventario actual (fuente: <code>MABARA_257.xlsx</code>, versión del 30 de noviembre). No contiene documentos ni clientes: la actualización empieza con la base limpia.</p>
+<h2 class="pb">3. Maestro de materiales y reposición</h2>
+<p>El maestro contiene los 257 materiales de MABARA, cada uno con su código (MAT-0001 a MAT-0257), su stock actual y los datos para saber cuándo reponerlo.</p>
+<h3>3.1 Ficha del material</h3>
+<p>Para abrirla: <b>Inventario ▸ Productos</b> y clic en el material. La parte superior muestra los indicadores (demanda anual, cantidad de pedido, stock de seguridad, punto de reorden y tiempo de entrega) y debajo están las pestañas <b>Información general, Inventario, Compras y Ubicaciones</b>.</p>
+<div class="fig"><img src="img/r2_ficha.png"><div class="cap">Figura 2. Ficha del material MAT-0001 con sus indicadores y existencias.</div></div>
 <table>
-<tr><th>Dato</th><th style="width:16%">Estado</th><th>Detalle</th></tr>
-<tr><td>Materiales (MAT-0001 a MAT-0257)</td><td><span class="st">Cargado</span></td><td>Descripción estándar, familia, unidad de medida y costo unitario.</td></tr>
-<tr><td>Descripción corta y códigos anteriores</td><td><span class="st">Cargado</span></td><td>Los 257 materiales.</td></tr>
-<tr><td>Inventario actual</td><td><span class="st">Cargado</span></td><td>253 materiales con existencias en <code>WH/Existencias</code>; 4 materiales con inventario 0.</td></tr>
-<tr><td>Familias de materiales</td><td><span class="st">Cargado</span></td><td>13 familias.</td></tr>
-<tr><td>Unidades de medida</td><td><span class="st">Cargado</span></td><td>unidad, m, bolsa x100 y unidad (tubo).</td></tr>
-<tr><td>Parámetros de inventario</td><td><span class="st">Cargado</span></td><td>Demanda anual y mensual, desviación estándar mensual, costo por pedido, tasa de mantenimiento, lead time, factor Z, EOQ, stock de seguridad y ROP.</td></tr>
-<tr><td>Reglas de reabastecimiento</td><td><span class="st">Cargado</span></td><td>257 reglas. En 59 materiales de baja demanda el stock de seguridad y el ROP son 0 según la hoja de datos. Modo manual (apartado 4.7).</td></tr>
-<tr><td>Fotografías</td><td><span class="st">Parcial</span></td><td>11 materiales con fotografía.</td></tr>
-<tr><td>Clasificación ABC</td><td><span class="st">Pendiente</span></td><td>La hoja de datos no la incluye.</td></tr>
-<tr><td>Proveedor</td><td><span class="st">General</span></td><td><b>PROVEEDOR GENERAL</b> asignado a los 257 materiales (precio igual al costo; plazo 7 días). Permite emitir órdenes de compra mientras se registran los proveedores reales.</td></tr>
-<tr><td>Ubicaciones y clientes</td><td><span class="st">Pendiente</span></td><td>No forman parte de la hoja de datos (apartado 4).</td></tr>
-<tr><td>Precio de venta</td><td><span class="st">Pendiente</span></td><td>El sistema muestra S/ 1.00 por defecto; la hoja de datos no lo incluye.</td></tr>
-</table>
-<div class="note"><b class="t">Materiales bajo el punto de reorden.</b> Según el inventario cargado, requieren reposición MAT-0005, precinto plástico tipo Excel (247 en stock; ROP 309), y MAT-0158, CIX cable NYY 3x1,5 mm2 100 m (2 en stock; ROP 3).</div>
-<div class="fig"><img src="img/r2_ficha.png"><div class="cap">Figura 2. Ficha del material MAT-0001 con los indicadores cargados: EOQ 4,398; stock de seguridad 651; ROP 3,492; 5,520 m en existencia, con descripción corta y códigos anteriores.</div></div>
-<div class="fig"><img src="img/r13_existencias.png"><div class="cap">Figura 3. Inventario ▸ Existencias: inventario actual cargado.</div></div>
-<div class="note"><b class="t">Observación sobre el costo.</b> En la hoja de datos, la columna se titula «Costo unitario sim. (S/)», es decir, simulado. El EOQ, el stock de seguridad y el ROP dependen de ese costo. Debe confirmarse que corresponde al costo real antes de usar las reglas de reposición para comprar.</div>
-
-<h2 class="pb">4. Puesta en marcha: datos por cargar, paso a paso</h2>
-<p>Para operar el flujo completo (crear una OS, comprar, recibir y despachar) se deben completar los datos siguientes. El stock inicial ya está cargado. Cada apartado indica la ruta, los pasos y el responsable.</p>
-<table>
-<tr><th style="width:7%">N.º</th><th>Dato</th><th style="width:25%">Obligatorio para operar</th><th style="width:24%">Responsable</th></tr>
-<tr><td>4.1</td><td>Ubicaciones del almacén</td><td>Recomendado</td><td>Almacén</td></tr>
-<tr><td>4.2</td><td>Proveedores reales</td><td>No; existe uno general</td><td>Compras</td></tr>
-<tr><td>4.3</td><td>Precio y plazo por proveedor real</td><td>Recomendado</td><td>Compras</td></tr>
-<tr><td>4.4</td><td>Clientes</td><td>Sí, para crear una OS</td><td>Comercial</td></tr>
-<tr><td>4.5</td><td>Ajuste del stock por conteo físico</td><td>Ya cargado; solo correcciones</td><td>Almacén (conteo físico)</td></tr>
-<tr><td>4.6</td><td>Clasificación ABC</td><td>No</td><td>Administrador</td></tr>
-<tr><td>4.7</td><td>Activación del reabastecimiento automático</td><td>Opcional</td><td>Administrador</td></tr>
-<tr><td>4.8</td><td>Confirmación del costo unitario</td><td>Recomendado</td><td>Administración / Compras</td></tr>
-</table>
-
-<h3>4.1 Ubicaciones del almacén</h3>
-<ol>
-<li>Ingrese a <b>Inventario ▸ Ubicaciones</b> y pulse <b>Nuevo</b>.</li>
-<li>Escriba el <b>Nombre de la ubicación</b> (por ejemplo, A-CABLES).</li>
-<li>En <b>Ubicación principal</b> seleccione <code>WH/Existencias</code>. Mantenga el <b>Tipo de ubicación</b> en <b>Interno</b>.</li>
-<li>Guarde con el ícono de la nube. Luego, en la pestaña <b>Ubicaciones</b> de la ficha de cada material, asigne su ubicación de inventario.</li>
-</ol>
-<div class="fig"><img src="img/r10_ubicacion_nueva.png"><div class="cap">Figura 4. Formulario de ubicación nueva.</div></div>
-
-<h3>4.2 Proveedores y 4.4 Clientes</h3>
-<p>Ambos se registran en el mismo formulario de contactos. Para crear una Orden de Servicio se necesita al menos un cliente.</p>
-<div class="note"><b class="t">Proveedor general.</b> El sistema trae <b>PROVEEDOR GENERAL</b> en todos los materiales. Cuando registre un proveedor real en un material, quite la línea del proveedor general en ese material; de lo contrario se generará también una cotización para él.</div>
-<ol>
-<li>Para proveedores ingrese a <b>Compras ▸ Proveedores</b>; para clientes, a <b>Ventas ▸ Clientes</b>. Pulse <b>Nuevo</b>.</li>
-<li>Seleccione <b>Empresa</b>, escriba el nombre y el <b>RUC</b> en el campo «Número de Identificación».</li>
-<li>Complete correo, teléfono y dirección si se dispone de ellos. Guarde.</li>
-<li>Para cargar muchos registros, use el engranaje de la lista ▸ <b>Importar registros</b> con una hoja de Excel.</li>
-</ol>
-<div class="fig"><img src="img/r9_proveedor_nuevo.png"><div class="cap">Figura 5. Formulario de contacto (proveedor o cliente).</div></div>
-
-<h3>4.3 Precio y plazo por proveedor y material</h3>
-<ol>
-<li>Ingrese a <b>Inventario ▸ Productos</b> y abra el material.</li>
-<li>Abra la pestaña <b>Compras</b> y pulse <b>Agregar una línea</b>.</li>
-<li>Seleccione el <b>Proveedor</b>; registre la <b>Cantidad</b> mínima, el <b>Precio unitario</b> y el <b>Plazo de entrega</b> en días. El lead time de la hoja de datos (0.23 meses) equivale a 7 días.</li>
-<li>Registre al menos dos proveedores por material para poder comparar cotizaciones.</li>
-</ol>
-<div class="fig"><img src="img/r2_tab_Compras.png"><div class="cap">Figura 6. Pestaña Compras de un material con el proveedor general.</div></div>
-
-<h3>4.5 Ajuste del stock por conteo físico</h3>
-<p>El inventario actual ya está cargado. Use este procedimiento cuando el conteo físico difiera de lo registrado.</p>
-<ol>
-<li>Ingrese a <b>Inventario ▸ Existencias</b>, que abre la pantalla <b>Inventario físico</b>.</li>
-<li>Busque el material por su código MAT-xxxx e ingrese la <b>Cantidad contada</b>.</li>
-<li>Pulse <b>Aplicar</b> en la fila, o <b>Aplicar todo</b> para confirmar todas las filas. Queda registrado en el historial del material.</li>
-<li>Para varios materiales puede usar <b>Acciones ▸ Importar registros</b>.</li>
-</ol>
-<div class="fig"><img src="img/r11_inventario_menu.png"><div class="cap">Figura 7. Inventario físico con el menú Acciones desplegado.</div></div>
-
-<h3>4.6 Clasificación ABC</h3>
-<p>La hoja de datos no trae la clase. Existen dos fuentes posibles:</p>
-<ul>
-<li><b>Documento de diseño:</b> la Tabla IV asigna la clase por familia (14 familias). Los nombres no coinciden con las 13 familias de la hoja de datos, por lo que habría que emparejarlas manualmente.</li>
-<li><b>Cálculo por valor de consumo:</b> A para los materiales que acumulan el 80 % del valor anual (demanda × costo), B para el siguiente 15 % y C para el 5 % restante.</li>
-</ul>
-<p>Definida la fuente, la clase se carga mediante un script o se registra material por material en el campo <b>Clasificación ABC</b> de la pestaña <b>Información general</b>. La importación de Excel no permite actualizar estos productos porque no tienen identificador externo.</p>
-
-<h3>4.7 Activación del reabastecimiento automático</h3>
-<p>Las reglas se crean en modo manual para que el sistema no intente comprar sin proveedores registrados. Cuando los proveedores y sus precios (4.2 y 4.3) estén cargados, ejecute en la carpeta del proyecto:</p>
-<p><code>python scripts/07_activar_reabastecimiento.py</code></p>
-<p>Desde ese momento, cuando el stock de un material baja de su punto de reorden (ROP), el sistema genera una cotización de compra por la cantidad necesaria para llegar a ROP + EOQ.</p>
-<div class="note"><b class="t">Aviso del sistema.</b> Si una regla automática necesita comprar un material sin proveedor, Odoo crea una actividad de excepción en el material (icono de advertencia en la lista y reloj en la barra superior). Se resuelve registrando el proveedor en la pestaña Compras.</div>
-<div class="fig"><img src="img/r3_reglas.png"><div class="cap">Figura 8. Inventario ▸ Reabastecimiento: reglas con código, descripción, unidad, demanda, EOQ, stock de seguridad, ROP y lead time.</div></div>
-
-<h3>4.8 Confirmación del costo unitario</h3>
-<p>Si el costo real difiere del cargado, actualícelo en la ficha del material (campo <b>Costo</b>). La pestaña <b>Inventario</b> muestra el EOQ recalculado con ese costo para compararlo con el valor oficial, que es el que utilizan las reglas hasta que se vuelva a cargar el maestro.</p>
-
-<h2 class="pb">5. Maestro de materiales y política de inventario</h2>
-<h3>5.1 Ficha del material</h3>
-<p>Cada material tiene una ficha con una franja de indicadores (demanda anual, EOQ, stock de seguridad, ROP, lead time y clase ABC) y las pestañas <b>Información general, Inventario, Compras, Ubicaciones, Contabilidad, Notas y Variantes</b>.</p>
-<table>
-<tr><th style="width:28%">Campo</th><th>Descripción</th></tr>
-<tr><td>Código maestro</td><td>Referencia interna única (MAT-0001 a MAT-0257).</td></tr>
+<tr><th style="width:28%">Campo</th><th>Qué es</th></tr>
+<tr><td>Código maestro</td><td>Código único del material (MAT-0001 a MAT-0257).</td></tr>
 <tr><td>Descripción estándar</td><td>Nombre del material.</td></tr>
 <tr><td>Grupo / Familia</td><td>Categoría del material (13 familias).</td></tr>
 <tr><td>Unidad de medida</td><td>unidad, m, bolsa x100 o unidad (tubo).</td></tr>
-<tr><td>Clasificación ABC</td><td>Importancia del material en el consumo (pendiente de carga).</td></tr>
-<tr><td>Descripción corta, códigos anteriores, tipo de ítem</td><td>Descripción abreviada y códigos usados anteriormente (permiten reconocer el material); tipo de ítem.</td></tr>
+<tr><td>Descripción corta y códigos anteriores</td><td>Nombre abreviado y códigos que el material tenía antes; sirven para reconocerlo.</td></tr>
 <tr><td>Estado</td><td>Activo o archivado.</td></tr>
 </table>
-<h3>5.2 Pestaña Inventario</h3>
-<p>Contiene los parámetros de reposición cargados y su verificación con las fórmulas del documento de diseño.</p>
-<div class="fig"><img src="img/r2_tab_Inventario.png"><div class="cap">Figura 9. Pestaña Inventario de la ficha del material.</div></div>
-<h3>5.3 Fórmulas de la política</h3>
+<h3>3.2 Pestaña Inventario</h3>
+<p>Muestra los datos de reposición del material: demanda, desviación, costo por pedido, tiempo de entrega, cantidad de pedido, stock de seguridad y punto de reorden.</p>
+<div class="fig"><img src="img/r2_tab_Inventario.png"><div class="cap">Figura 3. Pestaña Inventario de la ficha del material.</div></div>
+<h3>3.3 Qué significan los indicadores</h3>
 <table>
-<tr><th style="width:30%">Parámetro</th><th style="width:34%">Fórmula</th><th>Significado</th></tr>
-<tr><td>Costo de mantener (H)</td><td>H = costo unitario × tasa de mantenimiento</td><td>Costo anual de mantener una unidad en almacén.</td></tr>
-<tr><td>EOQ</td><td>EOQ = √(2 · D · S / H)</td><td>Cantidad económica a pedir. D: demanda anual; S: costo por pedido.</td></tr>
-<tr><td>Stock de seguridad (SS)</td><td>SS = Z · σ · √L</td><td>Colchón ante variaciones. Z: nivel de servicio (1.645 = 95 %); σ: desviación mensual; L: lead time en meses.</td></tr>
-<tr><td>Punto de reorden (ROP)</td><td>ROP = d · L + SS</td><td>Nivel de stock en el cual se debe pedir. d: demanda mensual.</td></tr>
+<tr><th style="width:30%">Indicador</th><th>Para qué sirve</th></tr>
+<tr><td>Stock de seguridad (SS)</td><td>Cantidad de reserva para no quedarse sin material si la demanda sube o el proveedor se demora.</td></tr>
+<tr><td>Punto de reorden (ROP)</td><td>Nivel de stock en el que conviene hacer un nuevo pedido. Si el stock baja de este número, el material debe reponerse.</td></tr>
+<tr><td>Cantidad económica de pedido (EOQ)</td><td>Cantidad recomendada para cada pedido de ese material.</td></tr>
+<tr><td>Tiempo de entrega (lead time)</td><td>Días que tarda el proveedor en entregar (7 días).</td></tr>
 </table>
-<p>Con los datos cargados, estas fórmulas reproducen el EOQ, el SS y el ROP de los 257 materiales. Ejemplo, MAT-0001 (cable concéntrico de aluminio 2x6 mm²): EOQ 4,398 m; SS 651 m; ROP 3,492 m.</p>
-<h3>5.4 Reglas de reabastecimiento</h3>
-<p>Cada regla se configura con <b>mínimo = ROP</b> y <b>máximo = ROP + EOQ</b>. Al bajar el stock del mínimo, el sistema propone comprar hasta el máximo, es decir, aproximadamente un EOQ. El plazo del proveedor se toma del lead time del material (7 días).</p>
+<p>Ejemplo, MAT-0001 (cable concéntrico de aluminio 2x6 mm²): stock de seguridad 651 m; punto de reorden 3,492 m; cantidad de pedido 4,398 m.</p>
+<h3>3.4 Reposición: ver qué pedir</h3>
+<p>Entre a <b>Inventario ▸ Reabastecimiento</b>. Cada material tiene una regla con un mínimo (su punto de reorden) y un máximo (punto de reorden más cantidad de pedido). Cuando el stock baja del mínimo, el sistema indica la cantidad que se debe pedir para volver al máximo, que es aproximadamente una cantidad económica de pedido. Compras revisa esa lista y genera el pedido desde esa misma pantalla.</p>
+<div class="fig"><img src="img/r3_reglas.png"><div class="cap">Figura 4. Inventario ▸ Reabastecimiento: una regla por material, con demanda, cantidad de pedido, stock de seguridad, punto de reorden y tiempo de entrega.</div></div>
+<div class="note"><b class="t">Materiales de baja demanda.</b> Los materiales de demanda muy baja (MAT-0199 a MAT-0257) tienen punto de reorden 0: el sistema no sugiere reponerlos mientras haya stock.</div>
+<h3>3.5 Consultar el stock</h3>
+<p>Entre a <b>Inventario ▸ Existencias</b>. Se muestra la lista de materiales con la cantidad disponible en el almacén. Los materiales con stock 0 no aparecen en esta pantalla; se ven en <b>Inventario ▸ Productos</b> con cantidad 0.</p>
+<div class="fig"><img src="img/r13_existencias.png"><div class="cap">Figura 5. Inventario ▸ Existencias.</div></div>
+<h3>3.6 Corregir el stock por conteo físico (Almacén)</h3>
+<p>Use este procedimiento cuando lo contado en el almacén no coincide con lo que muestra el sistema.</p>
+<ol>
+<li>Ingrese a <b>Inventario ▸ Existencias</b>.</li>
+<li>Busque el material por su código MAT-xxxx e ingrese la <b>Cantidad contada</b>.</li>
+<li>Pulse <b>Aplicar</b> en la fila, o <b>Aplicar todo</b> para confirmar todas las filas. Queda registrado en el historial del material.</li>
+<li>Para un material que no aparece (stock 0), pulse <b>Nuevo</b>, elíjalo, escriba la cantidad contada y pulse <b>Aplicar</b>.</li>
+</ol>
+<div class="fig"><img src="img/r11_inventario_menu.png"><div class="cap">Figura 6. Inventario físico con el menú Acciones desplegado.</div></div>
 
-<h2 class="pb">6. Flujo operativo integrado</h2>
-<p>El documento de diseño define doce etapas. La tabla indica cómo se ejecuta cada una en el sistema.</p>
+<h2 class="pb">4. Registros de apoyo</h2>
+<p>Para trabajar con el sistema se necesitan clientes, proveedores y ubicaciones. Esta sección explica cómo registrarlos.</p>
+<h3>4.1 Clientes y proveedores</h3>
+<p>Ambos se registran en el mismo formulario. Para crear una Orden de Servicio se necesita al menos un cliente (Comercial). Los proveedores los registra Compras.</p>
+<ol>
+<li>Para un proveedor ingrese a <b>Compras ▸ Proveedores</b>; para un cliente, a <b>Ventas ▸ Clientes</b>. Pulse <b>Nuevo</b>.</li>
+<li>Seleccione <b>Empresa</b>, escriba el nombre y el <b>RUC</b> en el campo «Número de Identificación».</li>
+<li>Complete correo, teléfono y dirección. Guarde con el ícono de la nube.</li>
+</ol>
+<div class="fig"><img src="img/r9_proveedor_nuevo.png"><div class="cap">Figura 7. Formulario de contacto (proveedor o cliente).</div></div>
+<div class="note"><b class="t">Proveedor general.</b> Todos los materiales tienen asignado <b>PROVEEDOR GENERAL</b>, de modo que siempre se pueda emitir una orden de compra. Cuando registre un proveedor real en un material, quite la línea del proveedor general de ese material; de lo contrario también se pedirá cotización a ese proveedor.</div>
+<h3>4.2 Precio y plazo de un proveedor por material (Compras)</h3>
+<ol>
+<li>Ingrese a <b>Inventario ▸ Productos</b> y abra el material.</li>
+<li>Abra la pestaña <b>Compras</b> y pulse <b>Agregar una línea</b>.</li>
+<li>Seleccione el <b>Proveedor</b>; escriba la <b>Cantidad</b> mínima, el <b>Precio unitario</b> y el <b>Plazo de entrega</b> en días.</li>
+<li>Registre al menos dos proveedores por material para poder comparar cotizaciones.</li>
+</ol>
+<div class="fig"><img src="img/r2_tab_Compras.png"><div class="cap">Figura 8. Pestaña Compras de un material.</div></div>
+<h3>4.3 Ubicaciones del almacén (Almacén)</h3>
+<ol>
+<li>Ingrese a <b>Inventario ▸ Ubicaciones</b> y pulse <b>Nuevo</b>.</li>
+<li>Escriba el <b>Nombre de la ubicación</b> (por ejemplo, A-CABLES).</li>
+<li>En <b>Ubicación principal</b> seleccione <b>WH/Existencias</b>. Mantenga el <b>Tipo de ubicación</b> en <b>Interno</b>.</li>
+<li>Guarde. Luego, en la pestaña <b>Ubicaciones</b> de la ficha de cada material, asigne su ubicación.</li>
+</ol>
+<div class="fig"><img src="img/r10_ubicacion_nueva.png"><div class="cap">Figura 9. Formulario de ubicación nueva.</div></div>
+
+<h2 class="pb">5. Flujo de trabajo de una Orden de Servicio</h2>
+<p>El flujo tiene doce etapas. La tabla muestra qué rol interviene en cada una y dónde se hace.</p>
 <table>
-<tr><th style="width:21%">Etapa</th><th>Acción en el sistema</th><th style="width:19%">Dónde</th></tr>
-<tr><td>1. Registro de la solicitud de servicio</td><td>Comercial crea la OS con cliente, tipo de servicio, ubicación, fecha y materiales.</td><td>Ventas ▸ Órdenes de Servicio ▸ Nuevo</td></tr>
-<tr><td>2. Generación de la OS</td><td>El Jefe de Operaciones revisa. Si hay observaciones, registra el motivo y pulsa <b>Solicitar corrección</b>; Comercial corrige y reenvía. Si está conforme, pulsa <b>Emitir OS</b> (exige responsable o cuadrilla) y la OS recibe su número.</td><td>Botones de la OS</td></tr>
-<tr><td>3. Materiales requeridos</td><td>Las líneas de la OS constituyen el requerimiento; solo se pueden elegir materiales del maestro único.</td><td>Pestaña Materiales requeridos</td></tr>
-<tr><td>4. Verificación de existencias</td><td><b>Verificar existencias y reservar</b> compara lo requerido con el stock y muestra disponible, reservado y faltante.</td><td>OS</td></tr>
-<tr><td>5A. Stock suficiente</td><td>Se reserva y se despacha a la OS; al validar el despacho, la OS pasa a <b>Materiales entregados</b>.</td><td>Inventario ▸ Transferencias</td></tr>
-<tr><td>5B. Stock insuficiente</td><td>La OS pasa a <b>Por abastecer</b>. <b>Generar solicitud de compra</b> crea la solicitud con las cantidades faltantes.</td><td>OS</td></tr>
-<tr><td>6. Solicitud de compra</td><td>Compras la revisa. Con observaciones: <b>Devolver para corrección</b> (con motivo) y Almacén la reenvía. Conforme: <b>Conforme – Aprobar</b>.</td><td>Compras ▸ Solicitudes de compra</td></tr>
-<tr><td>7. Cotización y selección de proveedor</td><td><b>Solicitar cotizaciones</b> genera una cotización por proveedor, enlazadas como alternativas. Se comparan y se elige la de menor precio.</td><td>Compras ▸ Solicitudes de cotización</td></tr>
-<tr><td>8. Orden de compra</td><td>Se confirma la cotización elegida; queda vinculada a la solicitud y a la OS. Si supera S/ 1,000, requiere aprobación adicional.</td><td>Compras ▸ Órdenes de compra</td></tr>
-<tr><td>9. Recepción y actualización del stock</td><td>Almacén valida la recepción contra la orden de compra, el mismo día, con documento de respaldo. Si lo recibido difiere de lo pedido, la diferencia se registra. Un material sin código se gestiona con una solicitud de código.</td><td>Inventario ▸ Transferencias</td></tr>
-<tr><td>10. Reserva y despacho</td><td><b>Reintentar reserva</b> y despacho de los materiales a la OS.</td><td>OS / Transferencias</td></tr>
-<tr><td>11. Ejecución del servicio</td><td><b>Registrar ejecución</b> (solo con materiales entregados).</td><td>OS</td></tr>
-<tr><td>12. Cierre de la OS</td><td><b>Cerrar OS</b>. Los materiales no usados se devuelven con <b>Devolver materiales no utilizados</b>.</td><td>OS</td></tr>
+<tr><th style="width:20%">Etapa</th><th style="width:15%">Rol</th><th>Qué se hace</th><th style="width:19%">Dónde</th></tr>
+<tr><td>1. Registro de la solicitud de servicio</td><td>Comercial</td><td>Crea la OS con cliente, tipo de servicio, ubicación, fecha y materiales.</td><td>Ventas ▸ Órdenes de Servicio ▸ Nuevo</td></tr>
+<tr><td>2. Emisión de la OS</td><td>Jefe de Operaciones</td><td>Revisa la solicitud. Si hay observaciones, escribe el motivo y pulsa <b>Solicitar corrección</b>; Comercial corrige y reenvía. Si está conforme, pulsa <b>Emitir OS</b> (debe tener responsable o cuadrilla) y la OS recibe su número.</td><td>Botones de la OS</td></tr>
+<tr><td>3. Materiales requeridos</td><td>Comercial</td><td>Las líneas de la OS son el requerimiento; solo se pueden elegir materiales del maestro. Al elegir el material, la columna <b>Disponible</b> muestra al instante cuánto hay en stock.</td><td>Pestaña Materiales requeridos</td></tr>
+<tr><td>4. Verificación de existencias</td><td>Almacén</td><td><b>Verificar existencias y reservar</b> compara lo requerido con el stock y muestra disponible, reservado y faltante.</td><td>OS</td></tr>
+<tr><td>5A. Hay stock suficiente</td><td>Almacén</td><td>Se reserva y se despacha a la OS; al validar el despacho, la OS pasa a <b>Materiales entregados</b>.</td><td>Inventario ▸ Transferencias</td></tr>
+<tr><td>5B. Falta stock</td><td>Almacén</td><td>La OS pasa a <b>Por abastecer</b>. <b>Generar solicitud de compra</b> crea la solicitud con las cantidades faltantes.</td><td>OS</td></tr>
+<tr><td>6. Solicitud de compra</td><td>Almacén y Compras</td><td>Almacén la envía con <b>Enviar a aprobación</b>. Compras la revisa: con observaciones pulsa <b>Devolver para corrección</b> (con motivo) y Almacén la reenvía; si está conforme pulsa <b>Conforme – Aprobar</b>.</td><td>Compras ▸ Solicitudes de compra</td></tr>
+<tr><td>7. Cotización y proveedor</td><td>Compras</td><td><b>Solicitar cotizaciones</b> genera una cotización por proveedor. Se comparan y se elige la de menor precio.</td><td>Compras ▸ Solicitudes de cotización</td></tr>
+<tr><td>8. Orden de compra</td><td>Compras</td><td>Se confirma la cotización elegida; queda vinculada a la solicitud y a la OS. Si supera S/ 1,000, requiere una aprobación adicional.</td><td>Compras ▸ Órdenes de compra</td></tr>
+<tr><td>9. Recepción y stock</td><td>Almacén</td><td>Valida la recepción contra la orden de compra, el mismo día y con el documento de respaldo del proveedor. Si lo recibido difiere de lo pedido, la diferencia se registra. Un material sin código se gestiona con una solicitud de código.</td><td>Inventario ▸ Transferencias</td></tr>
+<tr><td>10. Reserva y despacho</td><td>Almacén</td><td><b>Reintentar reserva</b> y despacho de los materiales a la OS.</td><td>OS / Transferencias</td></tr>
+<tr><td>11. Ejecución del servicio</td><td>Jefe de Operaciones</td><td><b>Registrar ejecución</b> (solo con los materiales entregados).</td><td>OS</td></tr>
+<tr><td>12. Cierre de la OS</td><td>Jefe de Operaciones</td><td><b>Cerrar OS</b>. Los materiales que no se usaron los devuelve Almacén con <b>Devolver materiales no utilizados</b>.</td><td>OS</td></tr>
 </table>
-<div class="note"><b class="t">Reposición automática.</b> Independiente de las doce etapas, cada material con regla se repone por sí solo cuando su stock baja del ROP. En ese caso la orden de compra nace de la regla de reabastecimiento y no de una Solicitud de Compra manual (se activa según el apartado 4.7).</div>
-<h3>6.1 Estados de la Orden de Servicio</h3>
+<h3>5.1 Estados de la Orden de Servicio</h3>
 <p>Solicitud ▸ (Por corregir) ▸ OS emitida ▸ Materiales reservados / Por abastecer ▸ Materiales entregados ▸ En ejecución ▸ Cerrada.</p>
-<div class="fig"><img src="img/r7_os.png"><div class="cap">Figura 10. Formulario de una Orden de Servicio nueva (requiere un cliente, apartado 4.4).</div></div>
+<p>En la pestaña <b>Materiales requeridos</b> se ven por cada material: la cantidad requerida, lo <b>Disponible</b> en stock, lo <b>Reservado</b> para la OS y lo que <b>Falta</b>.</p>
+<div class="fig"><img src="img/r7_os.png"><div class="cap">Figura 10. Formulario de una Orden de Servicio nueva.</div></div>
 
-<h2 class="pb">7. Procedimientos paso a paso</h2>
-<div class="note"><b class="t">Requisito previo.</b> Los procedimientos requieren un cliente (apartado 4.4); el proveedor general ya está registrado. Las cantidades de los ejemplos son ilustrativas: compare con el stock actual de cada material. Los ejemplos usan los materiales MAT-0001, MAT-0002, MAT-0003 y MAT-0006.</div>
-<h3>7.1 Escenario A – Servicio con stock disponible</h3>
+<h2 class="pb">6. Guía por rol: paso a paso</h2>
+<p>Los ejemplos usan materiales como MAT-0001 o MAT-0003; compare siempre con el stock actual de cada material.</p>
+<h3>6.1 Comercial: registrar una solicitud de servicio</h3>
 <ol>
-<li><b>Comercial:</b> Ventas ▸ Órdenes de Servicio ▸ <b>Nuevo</b>. Indique cliente, descripción del servicio y los materiales (por ejemplo, MAT-0001 300 m, MAT-0002 100 bolsas, MAT-0003 50 unidades).</li>
-<li><b>Jefe de Operaciones:</b> asigne responsable o cuadrilla y pulse <b>Emitir OS</b>. Estado: <b>OS emitida</b>.</li>
-<li><b>Almacén:</b> pulse <b>Verificar existencias y reservar</b>. Estado: <b>Materiales reservados</b>, faltante igual a 0.</li>
-<li><b>Almacén:</b> con el botón superior <b>Despachos</b>, abra el despacho y pulse <b>Validar</b>. Estado: <b>Materiales entregados</b>.</li>
-<li><b>Operaciones:</b> pulse <b>Registrar ejecución</b> y, al terminar, <b>Cerrar OS</b>.</li>
+<li>Ingrese con su usuario y abra <b>Ventas ▸ Órdenes de Servicio ▸ Nuevo</b>.</li>
+<li>Elija el <b>Cliente</b> (si no existe, regístrelo según el apartado 4.1), el <b>Tipo de servicio</b>, la <b>Ubicación</b> y la <b>Descripción del servicio</b>.</li>
+<li>En <b>Materiales requeridos</b> pulse <b>Agregar una línea</b>, elija el material y escriba la cantidad. La columna <b>Disponible</b> muestra cuánto hay en stock.</li>
+<li>Guarde. La solicitud queda en estado <b>Solicitud</b> para que la revise el Jefe de Operaciones.</li>
+<li>Si el Jefe de Operaciones la observa, corrija los datos y pulse <b>Reenviar corregida</b>.</li>
 </ol>
-<h3>7.2 Escenario B – Servicio con stock insuficiente</h3>
+<h3>6.2 Jefe de Operaciones: emitir la OS y cerrarla</h3>
 <ol>
-<li>Cree y emita una OS con un material cuyo stock no alcanza (por ejemplo, MAT-0006 600 unidades, que supera las 453 en existencia). Al verificar existencias, la OS pasa a <b>Por abastecer</b>.</li>
-<li><b>Almacén:</b> pulse <b>Generar solicitud de compra</b> y luego <b>Enviar a aprobación</b>.</li>
-<li><b>Compras:</b> revise la solicitud y pulse <b>Conforme – Aprobar</b>.</li>
-<li><b>Compras:</b> pulse <b>Solicitar cotizaciones</b>; se crea una cotización por proveedor. Compare, elija la de menor precio y pulse <b>Confirmar</b> (si requiere aprobación, apruébela).</li>
-<li><b>Almacén:</b> abra la recepción de la orden de compra y pulse <b>Validar</b>. El stock se actualiza.</li>
-<li>En la OS pulse <b>Reintentar reserva</b>, despache, ejecute y cierre.</li>
+<li>Abra la OS en estado <b>Solicitud</b> y revise los datos.</li>
+<li>Si hay observaciones, escriba el <b>Motivo de corrección</b> y pulse <b>Solicitar corrección</b>. La OS pasa a <b>Por corregir</b>.</li>
+<li>Si está conforme, indique el <b>Responsable</b> o la <b>Cuadrilla asignada</b> y pulse <b>Emitir OS</b>. La OS recibe su número y pasa a <b>OS emitida</b>.</li>
+<li>Cuando Almacén entregue los materiales, pulse <b>Registrar ejecución</b> y escriba lo realizado.</li>
+<li>Al terminar el servicio, pulse <b>Cerrar OS</b>.</li>
 </ol>
-<h3>7.3 Escenario C – Reposición por punto de reorden</h3>
-<p>Cuando el stock de un material baja de su ROP (por ejemplo, MAT-0001 por debajo de 3,492 m), el programador de reabastecimiento genera una cotización por la cantidad necesaria para llegar a ROP + EOQ (aproximadamente 4,400 m). Compras confirma esa cotización sin necesidad de una Solicitud de Compra. Requiere reglas en modo automático (apartado 4.7).</p>
-<h3>7.4 Solicitud de servicio observada (Figura 1 del diseño)</h3>
+<h3>6.3 Almacén: atender una OS con stock disponible</h3>
 <ol>
-<li>El Jefe de Operaciones, en una OS en estado <b>Solicitud</b>, escribe el motivo y pulsa <b>Solicitar corrección</b>. Estado: <b>Por corregir</b>.</li>
-<li>Comercial corrige los datos y pulsa <b>Reenviar corregida</b>.</li>
-<li>El Jefe de Operaciones pulsa <b>Emitir OS</b>.</li>
+<li>Abra la OS emitida y pulse <b>Verificar existencias y reservar</b>. Estado: <b>Materiales reservados</b>, faltante 0.</li>
+<li>Con el botón superior <b>Despachos</b>, abra el despacho y pulse <b>Validar</b>. Estado: <b>Materiales entregados</b>.</li>
+<li>El stock de cada material baja en lo entregado.</li>
 </ol>
-<h3>7.5 Solicitud de compra devuelta (Figura 2 del diseño)</h3>
+<h3>6.4 Almacén y Compras: atender una OS con stock insuficiente</h3>
 <ol>
-<li>Compras, en una solicitud en estado <b>Por revisar</b>, escribe el motivo y pulsa <b>Devolver para corrección</b>.</li>
-<li>Almacén corrige y pulsa <b>Reenviar corregida</b>.</li>
-<li>Compras pulsa <b>Conforme – Aprobar</b>.</li>
+<li><b>Almacén:</b> al verificar existencias, la OS pasa a <b>Por abastecer</b>. Pulse <b>Generar solicitud de compra</b> y luego <b>Enviar a aprobación</b>.</li>
+<li><b>Compras:</b> abra la solicitud en <b>Compras ▸ Solicitudes de compra</b> y pulse <b>Conforme – Aprobar</b>.</li>
+<li><b>Compras:</b> pulse <b>Solicitar cotizaciones</b>; se crea una cotización por proveedor. Abra el botón <b>Cotizaciones / OC</b>, compare, elija la de menor precio y pulse <b>Confirmar pedido</b> (si pide aprobación, apruébela).</li>
+<li><b>Almacén:</b> abra la recepción de la orden de compra, anote el documento de respaldo y pulse <b>Validar</b>. El stock se actualiza.</li>
+<li><b>Almacén:</b> en la OS pulse <b>Reintentar reserva</b>, despache y valide. El Jefe de Operaciones ejecuta y cierra.</li>
 </ol>
-<h3>7.6 Devolución de materiales no utilizados (Figura 3 del diseño)</h3>
+<h3>6.5 Solicitud de compra devuelta</h3>
+<ol>
+<li><b>Compras:</b> en una solicitud <b>Por revisar</b>, escriba el motivo y pulse <b>Devolver para corrección</b>.</li>
+<li><b>Almacén:</b> corrige y pulsa <b>Reenviar corregida</b>.</li>
+<li><b>Compras:</b> pulsa <b>Conforme – Aprobar</b>.</li>
+</ol>
+<h3>6.6 Almacén: devolver materiales no utilizados</h3>
 <ol>
 <li>En una OS con materiales entregados, pulse <b>Devolver materiales no utilizados</b>.</li>
 <li>Ajuste las cantidades que regresan al almacén.</li>
 <li>Pulse <b>Validar</b> en la transferencia de devolución.</li>
 </ol>
-<h3>7.7 Material no codificado (Figura 3 del diseño)</h3>
+<h3>6.7 Material que no tiene código</h3>
 <ol>
-<li>Almacén: Inventario ▸ Solicitudes de código de material ▸ <b>Nuevo</b>; describa el material.</li>
-<li>El Administrador asigna el código, crea el material en el maestro y lo comunica a Almacén.</li>
-<li>Almacén continúa con la recepción o el despacho usando el nuevo código.</li>
+<li><b>Almacén:</b> Inventario ▸ Solicitudes de código de material ▸ <b>Nuevo</b>; describa el material y pulse <b>Solicitar código</b>.</li>
+<li><b>Administrador:</b> escribe el código, pulsa <b>Crear código en el maestro</b> y luego <b>Comunicar disponibilidad</b>.</li>
+<li><b>Almacén:</b> continúa con la recepción o el despacho usando el nuevo código.</li>
 </ol>
-<h3>7.8 Recepción el mismo día y con diferencias (Figura 3 del diseño)</h3>
+<h3>6.8 Almacén: recepción el mismo día y con diferencias</h3>
 <ol>
 <li>En la recepción registre el <b>documento de respaldo del proveedor</b> y la <b>fecha de recepción</b>, que debe ser la del día.</li>
 <li>Si la cantidad recibida es menor que la pedida, el sistema registra la diferencia y la comunica en la orden de compra.</li>
 <li>Pulse <b>Validar</b>.</li>
 </ol>
-
-<h2 class="pb">8. Políticas operativas y controles del sistema</h2>
-<table>
-<tr><th style="width:6%">N.º</th><th style="width:31%">Política</th><th style="width:17%">Tratamiento</th><th>Cómo se cumple</th></tr>
-<tr><td>1</td><td>Toda solicitud de servicio se registra en el ERP antes de iniciar su atención.</td><td><span class="st">Por diseño</span></td><td>El flujo comienza en la OS y los despachos exigen una OS (política 8). No hay un bloqueo adicional.</td></tr>
-<tr><td>2</td><td>Los materiales se seleccionan del maestro único.</td><td><span class="st">Cumple</span></td><td>Las líneas de la OS solo aceptan materiales del maestro.</td></tr>
-<tr><td>3</td><td>Almacén verifica la disponibilidad antes de gestionar una compra.</td><td><span class="st">Bloquea</span></td><td>No se envía una Solicitud de Compra si la OS no verificó existencias.</td></tr>
-<tr><td>4</td><td>Todo requerimiento de compra nace de una necesidad registrada.</td><td><span class="st">Bloquea</span></td><td>La Solicitud de Compra exige una OS.</td></tr>
-<tr><td>5</td><td>Toda orden de compra está vinculada al requerimiento que la originó.</td><td><span class="st">Bloquea</span></td><td>No se confirma una orden de compra sin Solicitud de Compra ni regla de reabastecimiento.</td></tr>
-<tr><td>6</td><td>Las cotizaciones se asocian al proceso de compra.</td><td><span class="st">Cumple</span></td><td>Las cotizaciones quedan enlazadas a la solicitud y entre sí como alternativas.</td></tr>
-<tr><td>7</td><td>La recepción se verifica contra la orden de compra.</td><td><span class="st">Bloquea</span></td><td>No se valida una recepción de proveedor sin orden de compra.</td></tr>
-<tr><td>8</td><td>Toda salida de materiales se asocia a una OS.</td><td><span class="st">Bloquea</span></td><td>No se valida una salida al cliente sin OS.</td></tr>
-<tr><td>9</td><td>No son oficiales los registros realizados por medios informales.</td><td><span class="st">Conducta</span></td><td>Es una regla de conducta; el sistema solo reconoce lo que está registrado.</td></tr>
-<tr><td>10</td><td>El ERP es la fuente oficial de seguimiento.</td><td><span class="st">Por diseño</span></td><td>Cada paso deja registro y mensajes de seguimiento en la OS, la solicitud y la orden de compra.</td></tr>
-</table>
-<p><b>Leyenda.</b> <i>Bloquea</i>: el sistema impide continuar si no se cumple. <i>Cumple</i> y <i>Por diseño</i>: se satisface por la forma en que está construido el flujo. <i>Conducta</i>: no puede forzarse por software.</p>
-
-<h2>9. Estado de cumplimiento de los requerimientos</h2>
-<table>
-<tr><th>Requerimiento</th><th style="width:14%">Estado</th><th style="width:38%">Observación</th></tr>
-<tr><td>Odoo en Docker con PostgreSQL, volúmenes persistentes y puerto 8069</td><td><span class="st">Cumple</span></td><td>Verificado con reconstrucción completa desde cero, incluida la carga del maestro real.</td></tr>
-<tr><td>Módulos de Ventas / Gestión de servicios, Compras e Inventario</td><td><span class="st">Cumple</span></td><td>La gestión de servicios es un desarrollo propio, porque Odoo Community no la incluye.</td></tr>
-<tr><td>Maestro de 257 materiales</td><td><span class="st">Cumple</span></td><td>Cargado desde <code>MABARA_257.xlsx</code>.</td></tr>
-<tr><td>Parámetros EOQ, SS, ROP y lead time</td><td><span class="st">Cumple</span></td><td>Los 257 materiales; coinciden con las fórmulas del documento de diseño.</td></tr>
-<tr><td>Clasificación ABC por material</td><td><span class="st">Pendiente</span></td><td>No viene en la hoja de datos (apartado 4.6).</td></tr>
-<tr><td>Escenarios A y B (stock disponible / insuficiente)</td><td><span class="st">Cumple</span></td><td>Aprobados con datos de prueba antes de cargar el maestro real.</td></tr>
-<tr><td>Flujos de los diagramas Fig. 1, 2 y 3, incluidos los retornos</td><td><span class="st">Cumple</span></td><td>Escenarios D a H aprobados con datos de prueba.</td></tr>
-<tr><td>Políticas 2 a 8</td><td><span class="st">Cumple</span></td><td>Con pruebas de bloqueo.</td></tr>
-<tr><td>Interfaz con menú lateral, ficha e indicadores</td><td><span class="st">Parcial</span></td><td>Versión equivalente a la pantalla de referencia, no idéntica: no incluye el panel dividido (lista arriba, ficha abajo).</td></tr>
-<tr><td>Figuras 4 a 9 del documento de diseño (capturas de Odoo)</td><td><span class="st">Parcial</span></td><td>No se reprodujeron una por una.</td></tr>
-<tr><td>Contabilidad</td><td><span class="st">Parcial</span></td><td>Instalada con localización de Perú (IGV 18 %); sin configuración a fondo.</td></tr>
-<tr><td>Inventario actual</td><td><span class="st">Cumple</span></td><td>Cargado desde la hoja de datos.</td></tr>
-<tr><td>Proveedor para órdenes de compra</td><td><span class="st">Cumple</span></td><td>Proveedor general; ciclo OS, compra, recepción, entrega y cierre probado.</td></tr>
-<tr><td>Ubicaciones, proveedores y clientes reales</td><td><span class="st">Pendiente</span></td><td>Pendientes de carga (apartado 4).</td></tr>
-</table>
-
-<h2>10. Limitaciones conocidas</h2>
-<ul>
-<li>Las compras se emiten a un proveedor general con precio igual al costo de la hoja de datos; para precios reales y comparación de cotizaciones registre al menos dos proveedores reales.</li>
-<li>La clasificación ABC está vacía hasta definir su fuente.</li>
-<li>El costo unitario está rotulado como simulado en la hoja de datos y debe confirmarse.</li>
-<li>59 materiales (MAT-0199 a MAT-0257) tienen ROP 0: el sistema no sugiere reponerlos mientras su stock no sea negativo.</li>
-<li>Las fórmulas de EOQ, SS y ROP se usan como verificación: el sistema no las recalcula automáticamente cada mes.</li>
-<li>La instalación en otro equipo se ha probado completa solo en el equipo de desarrollo y en una copia aislada; el repositorio es público y se puede descargar como ZIP.</li>
-<li>Los usuarios de ejemplo comparten la clave del administrador: debe cambiarse antes de operar con datos reales.</li>
-</ul>
-
-<h2 class="pb">Anexo A. Componentes desarrollados para MABARA</h2>
-<div class="note"><b class="t">Principio.</b> El código fuente de Odoo no se modifica. Se utiliza la imagen oficial <code>odoo:19.0</code> y se le agregan dos módulos propios en la carpeta <code>addons/</code>. Las funciones de Inventario, Compras, Ventas y Contabilidad se activan sin escribir código; el instalador solo automatiza esa configuración. Los módulos propios suman aproximadamente 1,650 líneas, y los scripts de instalación y pruebas unas 700.</div>
-<h3>A.1 Módulo <code>mabara_service_order</code> (lógica del negocio)</h3>
-<table>
-<tr><th style="width:34%">Archivo</th><th>Contenido</th></tr>
-<tr><td>models/service_order.py</td><td>Orden de Servicio: estados, corrección, responsable y cuadrilla, verificación de stock, reserva, solicitud de compra, ejecución, devolución de materiales y cierre.</td></tr>
-<tr><td>models/purchase_request.py</td><td>Solicitud de Compra: revisión, devolución para corrección, aprobación y generación de cotizaciones por proveedor.</td></tr>
-<tr><td>models/code_request.py</td><td>Solicitud de código de material.</td></tr>
-<tr><td>models/stock_purchase.py</td><td>Vínculos de la OS y la solicitud con despachos y órdenes de compra; políticas 4, 5, 7 y 8; recepción el mismo día y registro de diferencias.</td></tr>
-<tr><td>models/product.py</td><td>Campos del maestro (ABC, códigos anteriores, descripción corta, tipo de ítem), parámetros EOQ/SS/ROP, verificación con las fórmulas y creación de la regla de reabastecimiento.</td></tr>
-<tr><td>views/*.xml</td><td>Pantallas de la OS, la Solicitud de Compra, la solicitud de código, la ficha de producto y la lista de reglas de reabastecimiento.</td></tr>
-<tr><td>models/roles.py</td><td>Control de roles: cada acción de los botones valida que el usuario tenga el rol correspondiente.</td></tr>
-<tr><td>data/*.xml</td><td>Numeración (OS/, SC/, SCM/), ubicación de consumo y tipos de operación de despacho y devolución.</td></tr>
-<tr><td>security/groups.xml · ir.model.access.csv</td><td>Los cuatro roles (Comercial, Jefe de Operaciones, Almacén, Compras) y sus permisos de acceso a los documentos.</td></tr>
-</table>
-<h3>A.2 Módulo <code>mabara_theme</code> (interfaz)</h3>
-<table>
-<tr><th style="width:34%">Archivo</th><th>Contenido</th></tr>
-<tr><td>menu_setup.py</td><td>Menú superior de seis secciones que reutiliza pantallas nativas, y ocultamiento de las aplicaciones nativas.</td></tr>
-<tr><td>static/src/js/sidebar.js · static/src/xml/sidebar.xml</td><td>Menú lateral izquierdo.</td></tr>
-<tr><td>static/src/scss/*.scss</td><td>Colores corporativos, barra superior con logotipo e indicadores de la ficha.</td></tr>
-<tr><td>views/product_views.xml</td><td>Ficha de material con indicadores y pestañas.</td></tr>
-</table>
-<h3>A.3 Scripts y datos (automatización; no forman parte de Odoo)</h3>
-<table>
-<tr><th style="width:34%">Archivo</th><th>Función</th></tr>
-<tr><td>scripts/setup_all.ps1</td><td>Instala y configura todo con un solo comando. El parámetro <code>-Reset</code> reconstruye desde cero; <code>-Demo</code> agrega datos y escenarios de prueba.</td></tr>
-<tr><td>scripts/00_init_env.ps1 · 01_create_db.py</td><td>Generan las claves y crean la base de datos.</td></tr>
-<tr><td>scripts/02_configure_and_load.py</td><td>Aplica los ajustes y carga familias, unidades, los 257 materiales con sus parámetros, las reglas de reabastecimiento y el inventario actual y el proveedor general.</td></tr>
-<tr><td>data/materiales_257.csv</td><td>Maestro de materiales, convertido de <code>MABARA_257.xlsx</code>; fuente de la carga.</td></tr>
-<tr><td>INSTALAR.bat · INICIAR.bat · ACTUALIZAR.bat</td><td>Instalación, encendido y actualización (con base nueva) con doble clic.</td></tr>
-<tr><td>docs/manual_fuente/</td><td>Fuente de este manual, capturas y generador del PDF.</td></tr>
-<tr><td>scripts/08_crear_usuarios.py</td><td>Crea un usuario por rol (apartado 2.5); no duplica los que ya existen.</td></tr>
-<tr><td>scripts/05_load_product_images.py</td><td>Asocia las fotografías de la carpeta de imágenes con los materiales por nombre.</td></tr>
-<tr><td>scripts/07_activar_reabastecimiento.py</td><td>Cambia las reglas a modo automático.</td></tr>
-<tr><td>scripts/06_demo_data.py · 03_run_scenarios.py</td><td>Opcionales: datos de prueba y ejecución de los escenarios A a H con sus pruebas de políticas. Solo con <code>-Demo</code>; no usar con datos reales.</td></tr>
-</table>
-<h3>A.4 Lo que se usa tal cual de Odoo (nativo)</h3>
-<p>Productos, unidades, familias, ubicaciones, existencias, transferencias y reservas, proveedores, cotizaciones, comparación de alternativas, órdenes de compra, aprobación por monto, recepciones, reglas de reabastecimiento, clientes, importación desde Excel e IGV. Odoo no calcula EOQ, stock de seguridad ni punto de reorden: se guardan los valores oficiales de la hoja de datos y se recalculan con las fórmulas solo como verificación.</p>
-
-<h2>Anexo B. Instalación, actualización de datos y mantenimiento</h2>
-<h3>B.1 Requisitos</h3>
-<p>Windows con Docker Desktop, Git y Python. El procedimiento completo de instalación en otro equipo está en el archivo <code>README.md</code> del repositorio.</p>
-<h3>B.2 Actualizar una instalación existente</h3>
-<div class="note"><b class="t">Atención.</b> La actualización <b>empieza de cero</b>: borra Órdenes de Servicio, compras, clientes, proveedores y movimientos, y carga de nuevo materiales, inventario, reglas y proveedor general. Antes pide escribir <b>SI</b> y guarda una copia de seguridad en la carpeta <code>respaldos</code>.</div>
+<h3>6.9 Compras: reponer un material por punto de reorden</h3>
 <ol>
-<li>Con Git: ejecute <code>git pull</code> en la carpeta del proyecto. Con ZIP: descargue el ZIP nuevo y copie su contenido <b>encima de la carpeta ya instalada</b>.</li>
-<li>Abra Docker Desktop y espere «Engine running».</li>
-<li>Doble clic en <code>ACTUALIZAR.bat</code>, escriba <b>SI</b> y espere de 10 a 20 minutos sin cerrar la ventana.</li>
-<li>Registre al menos un cliente en <b>Ventas ▸ Clientes</b> antes de crear una Orden de Servicio.</li>
+<li>Entre a <b>Inventario ▸ Reabastecimiento</b> y revise los materiales cuyo stock bajó de su punto de reorden.</li>
+<li>La columna de cantidad a pedir indica cuánto pedir.</li>
+<li>Genere el pedido desde esa pantalla y siga con la cotización y la recepción como en el apartado 6.4.</li>
 </ol>
-<h3>B.3 Comandos habituales</h3>
-<table>
-<tr><th style="width:42%">Acción</th><th>Comando (desde la carpeta del proyecto)</th></tr>
-<tr><td>Encender el sistema</td><td><code>docker compose up -d</code></td></tr>
-<tr><td>Apagar el sistema</td><td><code>docker compose stop</code></td></tr>
-<tr><td>Actualizar (borra y recarga)</td><td><code>ACTUALIZAR.bat</code></td></tr>
-<tr><td>Instalar o reconstruir con los 257 materiales</td><td><code>powershell -ExecutionPolicy Bypass -File scripts\setup_all.ps1 -Reset</code></td></tr>
-<tr><td>Reconstruir con datos de prueba y escenarios</td><td>El comando anterior con <code>-Demo</code> al final</td></tr>
-<tr><td>Activar reabastecimiento automático</td><td><code>python scripts/07_activar_reabastecimiento.py</code></td></tr>
-</table>
-<div class="note"><b class="t">Advertencia.</b> El parámetro <code>-Reset</code> elimina la base de datos de este proyecto, incluidos los datos cargados después de la instalación (proveedores, clientes, stock y documentos). Úselo solo para reiniciar desde cero. Realice una copia de seguridad antes de operar con datos reales.</div>
 
-<h2>Anexo C. Glosario</h2>
+<h2 class="pb">7. Reglas que controla el sistema</h2>
+<p>El sistema impide continuar cuando no se cumple alguna de estas reglas de trabajo:</p>
+<table>
+<tr><th style="width:6%">N.º</th><th style="width:44%">Regla</th><th>Qué hace el sistema</th></tr>
+<tr><td>1</td><td>Toda solicitud de servicio se registra en el sistema antes de atenderla.</td><td>Todo el flujo parte de la Orden de Servicio.</td></tr>
+<tr><td>2</td><td>Los materiales se eligen del maestro de materiales.</td><td>Las líneas de la OS solo aceptan materiales del maestro.</td></tr>
+<tr><td>3</td><td>Almacén verifica la disponibilidad antes de gestionar una compra.</td><td>No deja enviar una Solicitud de Compra si la OS no verificó existencias.</td></tr>
+<tr><td>4</td><td>Toda compra nace de una necesidad registrada.</td><td>La Solicitud de Compra exige una OS.</td></tr>
+<tr><td>5</td><td>Toda orden de compra está vinculada a lo que la originó.</td><td>No deja confirmar una orden de compra sin Solicitud de Compra ni regla de reposición.</td></tr>
+<tr><td>6</td><td>Las cotizaciones se asocian al proceso de compra.</td><td>Las cotizaciones quedan enlazadas a la solicitud y entre sí.</td></tr>
+<tr><td>7</td><td>La recepción se verifica contra la orden de compra.</td><td>No deja validar una recepción de proveedor sin orden de compra, el mismo día y con documento de respaldo.</td></tr>
+<tr><td>8</td><td>Toda salida de materiales se asocia a una OS.</td><td>No deja validar una salida de materiales sin OS.</td></tr>
+<tr><td>9</td><td>Solo es oficial lo registrado en el sistema.</td><td>Los pedidos o movimientos hechos por otros medios (mensajes, llamadas) no cuentan hasta registrarse.</td></tr>
+<tr><td>10</td><td>El sistema es la fuente oficial de seguimiento.</td><td>Cada paso deja registro y mensajes de seguimiento en la OS, la solicitud y la orden de compra.</td></tr>
+</table>
+
+<h2>8. Glosario</h2>
 <table>
 <tr><th style="width:22%">Término</th><th>Significado</th></tr>
-<tr><td>ERP</td><td>Sistema integrado de gestión empresarial (en este caso, Odoo).</td></tr>
+<tr><td>ERP</td><td>Sistema integrado de gestión de la empresa.</td></tr>
 <tr><td>OS</td><td>Orden de Servicio: documento que se emite cuando un cliente solicita un trabajo; lista los materiales necesarios.</td></tr>
-<tr><td>SC</td><td>Solicitud de Compra: pedido interno de Almacén a Compras por los materiales faltantes.</td></tr>
-<tr><td>RFQ</td><td>Solicitud de cotización enviada a proveedores.</td></tr>
+<tr><td>SC</td><td>Solicitud de Compra: pedido interno de Almacén a Compras por los materiales que faltan.</td></tr>
+<tr><td>Cotización</td><td>Solicitud de precio enviada a los proveedores.</td></tr>
 <tr><td>OC</td><td>Orden de Compra.</td></tr>
-<tr><td>ABC</td><td>Clasificación por importancia del consumo: A requiere mayor control, B intermedio, C menor.</td></tr>
 <tr><td>EOQ</td><td>Cantidad económica de pedido: cuánto pedir cada vez.</td></tr>
-<tr><td>SS</td><td>Stock de seguridad: colchón ante variaciones de demanda o de entrega.</td></tr>
-<tr><td>ROP</td><td>Punto de reorden: nivel de stock en el que debe emitirse el pedido (demanda durante el lead time + SS).</td></tr>
-<tr><td>Lead time</td><td>Tiempo de entrega del proveedor. 0.23 meses equivalen a 7 días.</td></tr>
-<tr><td>Z</td><td>Factor del nivel de servicio. 1.645 corresponde a 95 %.</td></tr>
-<tr><td>PR-OP-01 / 02 / 03</td><td>Procedimientos del documento de diseño: emisión de la OS; compra y abastecimiento; almacenamiento y registro.</td></tr>
+<tr><td>SS</td><td>Stock de seguridad: reserva para no quedarse sin material.</td></tr>
+<tr><td>ROP</td><td>Punto de reorden: nivel de stock en el que debe hacerse un nuevo pedido.</td></tr>
+<tr><td>Lead time</td><td>Tiempo de entrega del proveedor (7 días).</td></tr>
+<tr><td>Cuadrilla</td><td>Grupo de trabajadores asignado a un servicio.</td></tr>
 <tr><td>IGV</td><td>Impuesto General a las Ventas (18 %).</td></tr>
 <tr><td>RUC</td><td>Registro Único de Contribuyentes.</td></tr>
-<tr><td>PEN</td><td>Sol peruano, moneda del sistema.</td></tr>
 </table>
 <!--/BODY-->
 </body></html>
