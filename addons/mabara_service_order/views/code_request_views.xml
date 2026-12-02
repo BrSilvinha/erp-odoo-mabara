@@ -21,11 +21,11 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_request" type="object" string="Solicitar código al Administrador del ERP"
+                    <button name="action_request" type="object" groups="mabara_service_order.group_almacen" string="Solicitar código al Administrador del ERP"
                             class="btn-primary" invisible="state != 'draft'"/>
-                    <button name="action_create_code" type="object" string="Crear código en el maestro"
+                    <button name="action_create_code" type="object" groups="base.group_system" string="Crear código en el maestro"
                             class="btn-primary" invisible="state != 'requested'"/>
-                    <button name="action_communicate" type="object" string="Comunicar disponibilidad a Almacén"
+                    <button name="action_communicate" type="object" groups="base.group_system" string="Comunicar disponibilidad a Almacén"
                             class="btn-primary" invisible="state != 'created'"/>
                     <field name="state" widget="statusbar"/>
                 </header>

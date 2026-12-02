@@ -94,8 +94,9 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>Jefe de Operaciones</td><td>Revisa la solicitud, emite la OS y asigna responsable o cuadrilla.</td></tr>
 <tr><td>Almacén</td><td>Verifica existencias, despacha, recibe mercadería, registra devoluciones y solicita códigos nuevos de material.</td></tr>
 <tr><td>Compras</td><td>Revisa y aprueba solicitudes de compra, solicita cotizaciones y emite órdenes de compra.</td></tr>
-<tr><td>Administrador</td><td>Mantiene el maestro de materiales, asigna códigos nuevos y administra usuarios y ajustes.</td></tr>
+<tr><td>Administrador</td><td>Mantiene el maestro de materiales, asigna códigos nuevos y administra usuarios y ajustes. Hereda los cuatro roles anteriores.</td></tr>
 </table>
+<p>Estos roles están configurados en el sistema: cada usuario solo ve y puede pulsar los botones de su rol (apartado 2.5).</p>
 <h3>1.5 Convenciones</h3>
 <ul>
 <li>Las rutas de menú se escriben con el símbolo ▸ (por ejemplo, Inventario ▸ Productos).</li>
@@ -111,7 +112,8 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>Usuario</td><td>admin@mabara.demo</td></tr>
 <tr><td>Clave</td><td>Se encuentra en el archivo <code>.env</code> del proyecto, en la línea <code>ODOO_USER_PASSWORD</code>. La genera el instalador.</td></tr>
 </table>
-<div class="note"><b class="t">Recomendación.</b> Antes de operar con datos reales, cree un usuario por persona (Configuración ▸ Usuarios) y cambie la clave del administrador.</div>
+<p>Además del administrador, la instalación crea un usuario por rol, todos con la misma clave del administrador (apartado 2.5).</p>
+<div class="note"><b class="t">Recomendación.</b> Antes de operar con datos reales, cambie las claves (Configuración ▸ Usuarios) y cree un usuario por persona, asignándole el rol que le corresponde.</div>
 <h3>2.2 Estructura de pantalla</h3>
 <p>La barra superior muestra el logotipo de MABARA y seis secciones: <b>Inventario, Ventas, Compras, Contabilidad, Informes y Configuración</b>. A la izquierda hay un menú lateral con accesos a Inventario, Información general, Operaciones, Productos, Informes y Configuración.</p>
 <div class="fig"><img src="img/r1_productos.png"><div class="cap">Figura 1. Pantalla principal: barra superior, menú lateral y lista de materiales.</div></div>
@@ -137,6 +139,30 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>Consultar las reglas de reposición</td><td>Inventario ▸ Reabastecimiento</td></tr>
 <tr><td>Pedir un código para un material no registrado</td><td>Inventario ▸ Solicitudes de código de material</td></tr>
 </table>
+
+<h3>2.5 Usuarios y roles</h3>
+<p>La instalación crea estos usuarios de ejemplo. Su clave es la del administrador (archivo <code>.env</code>, línea <code>ODOO_USER_PASSWORD</code>).</p>
+<table>
+<tr><th style="width:30%">Usuario</th><th style="width:24%">Rol</th><th>Qué hace en el flujo</th></tr>
+<tr><td>comercial@mabara.demo</td><td>Comercial</td><td>Crea la solicitud de servicio (OS en Solicitud) y la reenvía corregida cuando el Jefe de Operaciones la observa.</td></tr>
+<tr><td>operaciones@mabara.demo</td><td>Jefe de Operaciones</td><td>Emite la OS o solicita su corrección, asigna responsable o cuadrilla, registra la ejecución, cierra o cancela la OS.</td></tr>
+<tr><td>almacen@mabara.demo</td><td>Almacén</td><td>Verifica existencias y reserva, reintenta la reserva, genera y envía la solicitud de compra, despacha, recibe mercadería, devuelve materiales no usados y solicita códigos nuevos.</td></tr>
+<tr><td>compras@mabara.demo</td><td>Compras</td><td>Aprueba o devuelve la solicitud de compra, solicita cotizaciones, confirma las órdenes de compra y gestiona proveedores.</td></tr>
+<tr><td>admin@mabara.demo</td><td>Administrador</td><td>Todo lo anterior, más crear códigos en el maestro, administrar usuarios y ajustes.</td></tr>
+</table>
+<p>Botones por rol:</p>
+<table>
+<tr><th style="width:36%">Documento y botón</th><th>Rol que puede pulsarlo</th></tr>
+<tr><td>OS: Emitir OS · Solicitar corrección</td><td>Jefe de Operaciones</td></tr>
+<tr><td>OS: Reenviar corregida</td><td>Comercial</td></tr>
+<tr><td>OS: Verificar existencias y reservar · Reintentar reserva · Generar solicitud de compra · Devolver materiales no utilizados</td><td>Almacén</td></tr>
+<tr><td>OS: Registrar ejecución · Cerrar OS · Cancelar</td><td>Jefe de Operaciones</td></tr>
+<tr><td>Solicitud de compra: Enviar a aprobación · Reenviar corregida</td><td>Almacén</td></tr>
+<tr><td>Solicitud de compra: Conforme – Aprobar · Devolver para corrección · Solicitar cotizaciones</td><td>Compras</td></tr>
+<tr><td>Solicitud de código: Solicitar código</td><td>Almacén</td></tr>
+<tr><td>Solicitud de código: Crear código en el maestro · Comunicar disponibilidad</td><td>Administrador</td></tr>
+</table>
+<div class="note"><b class="t">Control.</b> Si un usuario intenta una acción de otro rol, el sistema muestra el mensaje «Esta acción corresponde a: …» y no la ejecuta. Para crear un usuario nuevo: Configuración ▸ Usuarios ▸ Nuevo, y en la pestaña de permisos de acceso, sección <b>Roles MABARA</b>, marque el rol.</div>
 
 <h2 class="pb">3. Estado actual de los datos</h2>
 <p>Tras instalar o actualizar, el sistema contiene el maestro de materiales de MABARA con su inventario actual (fuente: <code>MABARA_257.xlsx</code>, versión del 30 de noviembre). No contiene documentos ni clientes: la actualización empieza con la base limpia.</p>
@@ -376,7 +402,8 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <li>El costo unitario está rotulado como simulado en la hoja de datos y debe confirmarse.</li>
 <li>59 materiales (MAT-0199 a MAT-0257) tienen ROP 0: el sistema no sugiere reponerlos mientras su stock no sea negativo.</li>
 <li>Las fórmulas de EOQ, SS y ROP se usan como verificación: el sistema no las recalcula automáticamente cada mes.</li>
-<li>El repositorio del proyecto es privado; instalar el sistema en otro equipo requiere acceso y se ha probado la instalación completa solo en el equipo de desarrollo.</li>
+<li>La instalación en otro equipo se ha probado completa solo en el equipo de desarrollo y en una copia aislada; el repositorio es público y se puede descargar como ZIP.</li>
+<li>Los usuarios de ejemplo comparten la clave del administrador: debe cambiarse antes de operar con datos reales.</li>
 </ul>
 
 <h2 class="pb">Anexo A. Componentes desarrollados para MABARA</h2>
@@ -390,7 +417,9 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>models/stock_purchase.py</td><td>Vínculos de la OS y la solicitud con despachos y órdenes de compra; políticas 4, 5, 7 y 8; recepción el mismo día y registro de diferencias.</td></tr>
 <tr><td>models/product.py</td><td>Campos del maestro (ABC, códigos anteriores, descripción corta, tipo de ítem), parámetros EOQ/SS/ROP, verificación con las fórmulas y creación de la regla de reabastecimiento.</td></tr>
 <tr><td>views/*.xml</td><td>Pantallas de la OS, la Solicitud de Compra, la solicitud de código, la ficha de producto y la lista de reglas de reabastecimiento.</td></tr>
-<tr><td>data/*.xml · security/</td><td>Numeración (OS/, SC/, SCM/), ubicación de consumo, tipos de operación de despacho y devolución, y permisos de acceso.</td></tr>
+<tr><td>models/roles.py</td><td>Control de roles: cada acción de los botones valida que el usuario tenga el rol correspondiente.</td></tr>
+<tr><td>data/*.xml</td><td>Numeración (OS/, SC/, SCM/), ubicación de consumo y tipos de operación de despacho y devolución.</td></tr>
+<tr><td>security/groups.xml · ir.model.access.csv</td><td>Los cuatro roles (Comercial, Jefe de Operaciones, Almacén, Compras) y sus permisos de acceso a los documentos.</td></tr>
 </table>
 <h3>A.2 Módulo <code>mabara_theme</code> (interfaz)</h3>
 <table>
@@ -409,6 +438,7 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>data/materiales_257.csv</td><td>Maestro de materiales, convertido de <code>MABARA_257.xlsx</code>; fuente de la carga.</td></tr>
 <tr><td>INSTALAR.bat · INICIAR.bat · ACTUALIZAR.bat</td><td>Instalación, encendido y actualización (con base nueva) con doble clic.</td></tr>
 <tr><td>docs/manual_fuente/</td><td>Fuente de este manual, capturas y generador del PDF.</td></tr>
+<tr><td>scripts/08_crear_usuarios.py</td><td>Crea un usuario por rol (apartado 2.5); no duplica los que ya existen.</td></tr>
 <tr><td>scripts/05_load_product_images.py</td><td>Asocia las fotografías de la carpeta de imágenes con los materiales por nombre.</td></tr>
 <tr><td>scripts/07_activar_reabastecimiento.py</td><td>Cambia las reglas a modo automático.</td></tr>
 <tr><td>scripts/06_demo_data.py · 03_run_scenarios.py</td><td>Opcionales: datos de prueba y ejecución de los escenarios A a H con sus pruebas de políticas. Solo con <code>-Demo</code>; no usar con datos reales.</td></tr>

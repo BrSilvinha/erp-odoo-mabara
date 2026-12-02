@@ -7,7 +7,7 @@ class MabaraCodeRequest(models.Model):
     Administrador del ERP -> se crea en el maestro -> se comunica la disponibilidad a Almacen."""
     _name = 'mabara.code.request'
     _description = 'Solicitud de codigo de material'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'mabara.role.mixin']
     _order = 'id desc'
 
     name = fields.Char('Numero', default='Nuevo', copy=False, readonly=True)
@@ -32,6 +32,7 @@ class MabaraCodeRequest(models.Model):
         return super().create(vals_list)
 
     def action_request(self):
+        self._require_role('almacen')
         self.filtered(lambda r: r.state == 'draft').write({'state': 'requested'})
         for r in self.filtered(lambda r: r.state == 'requested'):
             r.message_post(body=_('Solicitud de creacion de codigo enviada al Administrador del ERP.'))

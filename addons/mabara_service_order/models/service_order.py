@@ -5,7 +5,7 @@ from odoo.exceptions import UserError
 class MabaraServiceOrder(models.Model):
     _name = 'mabara.service.order'
     _description = 'Orden de Servicio'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'mabara.role.mixin']
     _order = 'id desc'
 
     name = fields.Char('Número', default='Nuevo', copy=False, readonly=True, tracking=True)
@@ -61,6 +61,7 @@ class MabaraServiceOrder(models.Model):
 
     # ---- PRO-01: revisar y validar solicitud (Fig. 1, pasos 2 / 2.a) ------
     def action_request_correction(self):
+        self._require_role('operaciones')
         for o in self:
             if o.state != 'draft':
                 raise UserError(_('Solo se puede solicitar correccion de una solicitud en estado Solicitud.'))
@@ -71,6 +72,7 @@ class MabaraServiceOrder(models.Model):
         return True
 
     def action_resubmit(self):
+        self._require_role('comercial')
         for o in self:
             if o.state != 'correction':
                 continue
@@ -80,6 +82,7 @@ class MabaraServiceOrder(models.Model):
 
     # ---- PRO-01: solicitud conforme -> OS emitida ------------------------
     def action_issue(self):
+        self._require_role('operaciones')
         for o in self:
             if o.state != 'draft':
                 continue
@@ -142,6 +145,7 @@ class MabaraServiceOrder(models.Model):
 
     # ---- Inventario: verificar existencias y reservar ---------------------
     def action_check_stock(self):
+        self._require_role('almacen')
         for o in self:
             if o.state not in ('issued', 'waiting_supply'):
                 raise UserError(_('La OS debe estar emitida para verificar existencias.'))
@@ -159,6 +163,7 @@ class MabaraServiceOrder(models.Model):
         return True
 
     def action_create_purchase_request(self):
+        self._require_role('almacen')
         self.ensure_one()
         if self.state != 'waiting_supply':
             raise UserError(_('Solo se genera solicitud de compra cuando hay faltante de stock.'))
@@ -189,6 +194,7 @@ class MabaraServiceOrder(models.Model):
 
     # ---- Ejecucion y cierre ----------------------------------------------
     def action_execute(self):
+        self._require_role('operaciones')
         for o in self:
             if o.state != 'delivered':
                 raise UserError(_('Los materiales deben estar entregados antes de ejecutar el servicio.'))
@@ -198,6 +204,7 @@ class MabaraServiceOrder(models.Model):
 
     # ---- PRO-03: devolucion de materiales no utilizados -------------------
     def action_return_materials(self):
+        self._require_role('almacen')
         """Crea el ingreso por devolucion con las cantidades requeridas; el almacenero ajusta lo realmente
         devuelto y valida (queda vinculado a la OS)."""
         self.ensure_one()
@@ -227,6 +234,7 @@ class MabaraServiceOrder(models.Model):
                 'view_mode': 'form'}
 
     def action_close(self):
+        self._require_role('operaciones')
         for o in self:
             if o.state != 'executed':
                 raise UserError(_('Solo se puede cerrar una OS con servicio ejecutado.'))
@@ -235,6 +243,7 @@ class MabaraServiceOrder(models.Model):
         return True
 
     def action_cancel(self):
+        self._require_role('operaciones')
         for o in self:
             if o.state in ('executed', 'closed'):
                 raise UserError(_('No se puede cancelar una OS ejecutada o cerrada.'))
@@ -243,6 +252,7 @@ class MabaraServiceOrder(models.Model):
         return True
 
     def action_reserve(self):
+        self._require_role('almacen')
         """Reintenta la reserva (p. ej. tras recibir la compra)."""
         for o in self:
             if o.state != 'waiting_supply':

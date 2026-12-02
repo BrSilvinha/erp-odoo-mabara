@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Roles MABARA segun el informe: Comercial, Jefe de Operaciones, Almacen y Compras.
+         El Administrador del ERP (grupo de ajustes de Odoo) hereda los cuatro. -->
+    <record id="privilege_mabara" model="res.groups.privilege">
+        <field name="name">Roles MABARA</field>
+        <field name="category_id" ref="base.module_category_services"/>
+        <field name="sequence">5</field>
+    </record>
+
+    <record id="group_comercial" model="res.groups">
+        <field name="name">Comercial</field>
+        <field name="privilege_id" ref="privilege_mabara"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="comment">Registra la solicitud de servicio y corrige las observaciones del Jefe de Operaciones.</field>
+    </record>
+    <record id="group_operaciones" model="res.groups">
+        <field name="name">Jefe de Operaciones</field>
+        <field name="privilege_id" ref="privilege_mabara"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="comment">Revisa y emite la Orden de Servicio, asigna cuadrilla, registra la ejecucion y cierra la OS.</field>
+    </record>
+    <record id="group_almacen" model="res.groups">
+        <field name="name">Almacén</field>
+        <field name="privilege_id" ref="privilege_mabara"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('stock.group_stock_manager'))]"/>
+        <field name="comment">Verifica existencias, reserva y despacha, genera la solicitud de compra y recibe los materiales.</field>
+    </record>
+    <record id="group_compras" model="res.groups">
+        <field name="name">Compras</field>
+        <field name="privilege_id" ref="privilege_mabara"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('purchase.group_purchase_manager'))]"/>
+        <field name="comment">Revisa y aprueba la solicitud de compra, gestiona cotizaciones, proveedores y ordenes de compra.</field>
+    </record>
+
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_comercial')), (4, ref('group_operaciones')),
+                                         (4, ref('group_almacen')), (4, ref('group_compras'))]"/>
+    </record>
+</odoo>

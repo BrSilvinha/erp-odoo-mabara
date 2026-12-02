@@ -20,17 +20,17 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_submit" type="object" string="Enviar a aprobacion" class="btn-primary"
+                    <button name="action_submit" type="object" groups="mabara_service_order.group_almacen" string="Enviar a aprobacion" class="btn-primary"
                             invisible="state != 'draft'"/>
-                    <button name="action_approve" type="object" string="Conforme - Aprobar" class="btn-primary"
+                    <button name="action_approve" type="object" groups="mabara_service_order.group_compras" string="Conforme - Aprobar" class="btn-primary"
                             invisible="state != 'to_approve'"/>
-                    <button name="action_return" type="object" string="Devolver para corrección"
+                    <button name="action_return" type="object" groups="mabara_service_order.group_compras" string="Devolver para corrección"
                             invisible="state != 'to_approve'"/>
-                    <button name="action_resubmit" type="object" string="Reenviar corregida" class="btn-primary"
+                    <button name="action_resubmit" type="object" groups="mabara_service_order.group_almacen" string="Reenviar corregida" class="btn-primary"
                             invisible="state != 'returned'"/>
-                    <button name="action_create_rfq" type="object" string="Solicitar cotizaciones"
+                    <button name="action_create_rfq" type="object" groups="mabara_service_order.group_compras" string="Solicitar cotizaciones"
                             class="btn-primary" invisible="state != 'approved'"/>
-                    <button name="action_cancel" type="object" string="Cancelar"
+                    <button name="action_cancel" type="object" groups="mabara_service_order.group_compras,mabara_service_order.group_almacen" string="Cancelar"
                             invisible="state in ('rfq', 'cancel')"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,approved,rfq"/>
                 </header>

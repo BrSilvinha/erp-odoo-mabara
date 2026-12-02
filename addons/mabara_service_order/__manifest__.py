@@ -7,6 +7,7 @@
     'description': 'Implementa MABARA-OP-PRO-01/02/03 sobre Inventario y Compras de Odoo.',
     'depends': ['stock', 'purchase', 'purchase_requisition', 'mail'],
     'data': [
+        'security/groups.xml',
         'security/ir.model.access.csv',
         'data/sequence.xml',
         'data/stock_data.xml',

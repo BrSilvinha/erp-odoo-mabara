@@ -5,7 +5,7 @@ from odoo.exceptions import UserError
 class MabaraPurchaseRequest(models.Model):
     _name = 'mabara.purchase.request'
     _description = 'Solicitud de Compra'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'mabara.role.mixin']
     _order = 'id desc'
 
     name = fields.Char('Numero', default='Nuevo', copy=False, readonly=True)
@@ -34,6 +34,7 @@ class MabaraPurchaseRequest(models.Model):
         return super().create(vals_list)
 
     def action_submit(self):
+        self._require_role('almacen')
         for r in self:
             if not r.line_ids:
                 raise UserError(_('La solicitud no tiene materiales.'))
@@ -49,6 +50,7 @@ class MabaraPurchaseRequest(models.Model):
         return True
 
     def action_return(self):
+        self._require_role('compras')
         for r in self.filtered(lambda r: r.state == 'to_approve'):
             if not r.return_reason:
                 raise UserError(_('Indique el "Motivo de devolucion" para que Almacen corrija la solicitud.'))
@@ -57,6 +59,7 @@ class MabaraPurchaseRequest(models.Model):
         return True
 
     def action_resubmit(self):
+        self._require_role('almacen')
         for r in self.filtered(lambda r: r.state == 'returned'):
             if not r.line_ids:
                 raise UserError(_('La solicitud no tiene materiales.'))
@@ -65,14 +68,17 @@ class MabaraPurchaseRequest(models.Model):
         return True
 
     def action_approve(self):
+        self._require_role('compras')
         self.filtered(lambda r: r.state == 'to_approve').write({'state': 'approved'})
         return True
 
     def action_cancel(self):
+        self._require_role('compras', 'almacen')
         self.write({'state': 'cancel'})
         return True
 
     def action_create_rfq(self):
+        self._require_role('compras')
         """Solicita cotizacion a cada proveedor registrado en los materiales."""
         self.ensure_one()
         if self.state != 'approved':

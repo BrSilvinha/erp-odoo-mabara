@@ -41,25 +41,25 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_issue" type="object" string="Emitir OS (solicitud conforme)" class="btn-primary"
+                    <button name="action_issue" type="object" groups="mabara_service_order.group_operaciones" string="Emitir OS (solicitud conforme)" class="btn-primary"
                             invisible="state != 'draft'"/>
-                    <button name="action_request_correction" type="object" string="Solicitar corrección"
+                    <button name="action_request_correction" type="object" groups="mabara_service_order.group_operaciones" string="Solicitar corrección"
                             invisible="state != 'draft'"/>
-                    <button name="action_resubmit" type="object" string="Reenviar corregida" class="btn-primary"
+                    <button name="action_resubmit" type="object" groups="mabara_service_order.group_comercial" string="Reenviar corregida" class="btn-primary"
                             invisible="state != 'correction'"/>
-                    <button name="action_check_stock" type="object" string="Verificar existencias y reservar"
+                    <button name="action_check_stock" type="object" groups="mabara_service_order.group_almacen" string="Verificar existencias y reservar"
                             class="btn-primary" invisible="state != 'issued'"/>
-                    <button name="action_create_purchase_request" type="object" string="Generar solicitud de compra"
+                    <button name="action_create_purchase_request" type="object" groups="mabara_service_order.group_almacen" string="Generar solicitud de compra"
                             class="btn-primary" invisible="state != 'waiting_supply'"/>
-                    <button name="action_reserve" type="object" string="Reintentar reserva"
+                    <button name="action_reserve" type="object" groups="mabara_service_order.group_almacen" string="Reintentar reserva"
                             invisible="state != 'waiting_supply'"/>
-                    <button name="action_execute" type="object" string="Registrar ejecución"
+                    <button name="action_execute" type="object" groups="mabara_service_order.group_operaciones" string="Registrar ejecución"
                             class="btn-primary" invisible="state != 'delivered'"/>
-                    <button name="action_return_materials" type="object" string="Devolver materiales no utilizados"
+                    <button name="action_return_materials" type="object" groups="mabara_service_order.group_almacen" string="Devolver materiales no utilizados"
                             invisible="state not in ('delivered', 'executed')"/>
-                    <button name="action_close" type="object" string="Cerrar OS"
+                    <button name="action_close" type="object" groups="mabara_service_order.group_operaciones" string="Cerrar OS"
                             class="btn-primary" invisible="state != 'executed'"/>
-                    <button name="action_cancel" type="object" string="Cancelar"
+                    <button name="action_cancel" type="object" groups="mabara_service_order.group_operaciones" string="Cancelar"
                             invisible="state in ('executed', 'closed', 'cancel')"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,issued,waiting_supply,ready,delivered,executed,closed"/>
