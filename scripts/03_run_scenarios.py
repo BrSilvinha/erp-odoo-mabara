@@ -197,7 +197,7 @@ write("mabara.service.order", [od1], {"correction_note": "Falta indicar la ubica
 call("mabara.service.order", "action_request_correction", [[od1]])
 step(1, "Jefe de Operaciones solicita correccion -> %s / %s" % os_state(od1))
 assert os_state(od1)[1] == "correction"
-write("mabara.service.order", [od1], {"service_location": "Av. Ejemplo 123 (DEMO)", "project": "Proyecto DEMO"})
+write("mabara.service.order", [od1], {"service_location": "Av. Ejemplo 123 (DEMO)"})
 call("mabara.service.order", "action_resubmit", [[od1]])
 step(2, "Area Comercial corrige y reenvia -> %s / %s" % os_state(od1))
 write("mabara.service.order", [od1], {"crew": "Cuadrilla 1 (DEMO)"})

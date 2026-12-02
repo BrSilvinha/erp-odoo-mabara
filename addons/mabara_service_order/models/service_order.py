@@ -13,7 +13,6 @@ class MabaraServiceOrder(models.Model):
     partner_id = fields.Many2one('res.partner', 'Cliente / Solicitante', required=True, tracking=True)
     responsible_id = fields.Many2one('res.users', 'Responsable', default=lambda s: s.env.user, tracking=True)
     crew = fields.Char('Cuadrilla asignada', tracking=True)
-    project = fields.Char('Proyecto')
     service_type = fields.Char('Tipo de servicio')
     service_location = fields.Char('Ubicacion del servicio')
     correction_note = fields.Text('Motivo de correccion', tracking=True)
@@ -132,7 +131,6 @@ class MabaraServiceOrder(models.Model):
         for o in self:
             pickings = o._dispatch_pickings().filtered(lambda p: p.state != 'cancel')
             done = bool(pickings) and all(p.state == 'done' for p in pickings)
-            src = o._get_picking_type().default_location_src_id
             for line in o.line_ids:
                 if done:
                     reserved = line.product_qty
@@ -141,8 +139,6 @@ class MabaraServiceOrder(models.Model):
                     reserved = min(sum(m.quantity for m in mv), line.product_qty)
                 line.reserved_qty = reserved
                 line.shortage_qty = max(line.product_qty - reserved, 0.0)
-                free = line.product_id.with_context(location=src.id).free_qty
-                line.available_qty = free + reserved
 
     # ---- Inventario: verificar existencias y reservar ---------------------
     def action_check_stock(self):
@@ -270,6 +266,19 @@ class MabaraServiceOrderLine(models.Model):
                                  domain=[('is_storable', '=', True)])
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string='Unidad')
     product_qty = fields.Float('Cantidad requerida', required=True, default=1.0)
-    available_qty = fields.Float('Disponible al verificar', readonly=True)
+    available_qty = fields.Float('Disponible', compute='_compute_available_qty',
+                                 help='Existencias libres del material en el almacen (se actualiza al instante)')
     reserved_qty = fields.Float('Reservado', readonly=True)
     shortage_qty = fields.Float('Faltante', readonly=True)
+
+    @api.depends('product_id', 'reserved_qty', 'order_id.state')
+    def _compute_available_qty(self):
+        src = self.env.ref('mabara_service_order.picking_type_despacho_os').default_location_src_id
+        for line in self:
+            if not line.product_id:
+                line.available_qty = 0.0
+                continue
+            free = line.product_id.with_context(location=src.id).free_qty
+            # lo ya reservado para esta OS sigue siendo suyo; tras la entrega ya salio del almacen
+            held = 0.0 if line.order_id.state in ('delivered', 'executed', 'closed') else line.reserved_qty
+            line.available_qty = free + held
