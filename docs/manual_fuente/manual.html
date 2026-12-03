@@ -49,7 +49,7 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
   <table class="ctrl">
     <tr><td class="k">Organización</td><td>MABARA Contratistas Generales SCRL</td></tr>
         <tr><td class="k">Dirección del sistema</td><td>http://localhost:8069</td></tr>
-    <tr><td class="k">Versión del documento</td><td>1.5</td></tr>
+    <tr><td class="k">Versión del documento</td><td>1.6</td></tr>
     <tr><td class="k">Fecha de emisión</td><td>1 de diciembre de 2026</td></tr>
     <tr><td class="k">Dirigido a</td><td>Comercial, Jefe de Operaciones, Almacén, Compras y Administrador</td></tr>
   </table>
@@ -164,12 +164,21 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <tr><td>Tiempo de entrega (lead time)</td><td>Días que tarda el proveedor en entregar (7 días).</td></tr>
 </table>
 <p>Ejemplo, MAT-0001 (cable concéntrico de aluminio 2x6 mm²): stock de seguridad 651 m; punto de reorden 3,492 m; cantidad de pedido 4,398 m.</p>
-<h3>3.4 Reposición: ver qué pedir</h3>
-<p>Entre a <b>Inventario ▸ Reabastecimiento</b>. Cada material tiene una regla con un mínimo (su punto de reorden) y un máximo (punto de reorden más cantidad de pedido). Cuando el stock baja del mínimo, el sistema indica la cantidad que se debe pedir para volver al máximo, que es aproximadamente una cantidad económica de pedido. Compras revisa esa lista y genera el pedido desde esa misma pantalla.</p>
-<div class="fig"><img src="img/r3_reglas.png"><div class="cap">Figura 4. Inventario ▸ Reabastecimiento: una regla por material, con demanda, cantidad de pedido, stock de seguridad, punto de reorden y tiempo de entrega.</div></div>
-<div class="note"><b class="t">Materiales de baja demanda.</b> Los materiales de demanda muy baja (MAT-0199 a MAT-0257) tienen punto de reorden 0: el sistema no sugiere reponerlos mientras haya stock.</div>
+<h3>3.4 Alerta de reposición: qué pedir y cuándo</h3>
+<p>Entre a <b>Inventario ▸ Reabastecimiento</b>. Cada material tiene una regla con estos datos:</p>
+<table>
+<tr><th style="width:30%">Columna</th><th>Significado</th></tr>
+<tr><td>Stock actual</td><td>Unidades que hay en el almacén en este momento.</td></tr>
+<tr><td>Mínimo (ROP)</td><td>El punto de reorden del material, tal como está en la hoja de datos de MABARA.</td></tr>
+<tr><td>Máximo (ROP + EOQ)</td><td>Nivel al que se repone el stock: el punto de reorden más la cantidad económica de pedido.</td></tr>
+<tr><td>Alerta</td><td>Marca <b>REPONER</b> en rojo cuando el stock <b>llega al punto de reorden o baja de él</b>. Si el stock es mayor, dice <b>Normal</b>.</td></tr>
+<tr><td>Cantidad a pedir</td><td>Cuánto pedir para volver al máximo. Si el stock es justo el punto de reorden, es exactamente la cantidad económica de pedido (EOQ).</td></tr>
+</table>
+<p>Ejemplo, MAT-0001 (punto de reorden 3,492; EOQ 4,398): con 3,493 unidades está <b>Normal</b>; al llegar a 3,492 aparece <b>REPONER</b> y la cantidad a pedir es 4,398. Para ver solo los materiales en alerta use el filtro <b>En alerta</b> de la barra de búsqueda. Compras revisa esa lista y genera el pedido desde esa misma pantalla.</p>
+<div class="fig"><img src="img/r3_reglas.png"><div class="cap">Figura 4. Inventario ▸ Reabastecimiento: stock actual, mínimo, máximo, alerta y cantidad a pedir de cada material.</div></div>
+<div class="note"><b class="t">Materiales de baja demanda.</b> Los materiales de demanda muy baja (MAT-0199 a MAT-0257) tienen punto de reorden 0: la alerta aparece cuando su stock llega a 0.</div>
 <h3>3.5 Consultar el stock</h3>
-<p>Entre a <b>Inventario ▸ Existencias</b>. Se muestra la lista de materiales con la cantidad disponible en el almacén. Los materiales con stock 0 no aparecen en esta pantalla; se ven en <b>Inventario ▸ Productos</b> con cantidad 0.</p>
+<p>Entre a <b>Inventario ▸ Existencias</b>. Se muestra la lista de materiales con la cantidad disponible en el almacén. Un material sin unidades no aparece en esta pantalla; se ve en <b>Inventario ▸ Productos</b> con cantidad 0.</p>
 <div class="fig"><img src="img/r13_existencias.png"><div class="cap">Figura 5. Inventario ▸ Existencias.</div></div>
 <h3>3.6 Corregir el stock por conteo físico (Almacén)</h3>
 <p>Use este procedimiento cuando lo contado en el almacén no coincide con lo que muestra el sistema.</p>
@@ -291,7 +300,7 @@ code { font-family: Consolas, "Courier New", monospace; font-size:9.3pt; backgro
 <h3>6.9 Compras: reponer un material por punto de reorden</h3>
 <ol>
 <li>Entre a <b>Inventario ▸ Reabastecimiento</b> y revise los materiales cuyo stock bajó de su punto de reorden.</li>
-<li>La columna de cantidad a pedir indica cuánto pedir.</li>
+<li>Los materiales en alerta aparecen en rojo con la marca <b>REPONER</b>; la columna <b>Cantidad a pedir</b> indica cuánto pedir.</li>
 <li>Genere el pedido desde esa pantalla y siga con la cotización y la recepción como en el apartado 6.4.</li>
 </ol>
 

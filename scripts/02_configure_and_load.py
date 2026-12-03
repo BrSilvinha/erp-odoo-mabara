@@ -144,16 +144,17 @@ else:
     for r in data:
         pid = variant[PROD[r["codigo_maestro"]]]
         qty = float(r["inventario_actual"])
+        if qty <= 0:  # el Excel trae 0: se carga con 5 unidades (pedido del cliente)
+            qty = 5.0
+            zero += 1
         if pid in used:
             kept.append(r["codigo_maestro"])
-        elif qty > 0:
-            vals.append({"product_id": pid, "location_id": stock_loc, "inventory_quantity": qty})
         else:
-            zero += 1
+            vals.append({"product_id": pid, "location_id": stock_loc, "inventory_quantity": qty})
     if vals:
         quants = call("stock.quant", "create", [vals], {"context": {"inventory_mode": True}})
         call("stock.quant", "action_apply_inventory", [quants])
-    print("   cargados: %d | con inventario 0: %d | no modificados porque ya tenian stock o movimientos realizados: %d"
+    print("   cargados: %d | de ellos con 0 en el Excel (cargados con 5): %d | no modificados porque ya tenian stock o movimientos realizados: %d"
           % (len(vals), zero, len(kept)))
     if kept and len(kept) <= 20:
         print("   no modificados (revisar su stock en Inventario > Existencias):", ", ".join(kept))

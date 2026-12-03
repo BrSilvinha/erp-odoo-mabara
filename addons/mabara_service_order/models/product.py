@@ -1,4 +1,5 @@
 import math
+from odoo.tools import float_compare
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
@@ -98,3 +99,58 @@ class StockWarehouseOrderpoint(models.Model):
     def _compute_m_state(self):
         for o in self:
             o.m_state = 'Activo' if o.active else 'Archivado'
+
+    # ---- Alerta al LLEGAR al punto de reorden (Odoo solo avisa por debajo del minimo) ----------------
+    m_stock = fields.Float('Stock actual', related='qty_on_hand', digits=(16, 0))
+    m_min = fields.Float('Mínimo (ROP)', related='product_min_qty', digits=(16, 0))
+    m_max = fields.Float('Máximo (ROP + EOQ)', related='product_max_qty', digits=(16, 0))
+    m_alert = fields.Selection([('ok', 'Normal'), ('alert', 'REPONER')], string='Alerta',
+                               compute='_compute_m_alert')
+
+    @api.depends('qty_on_hand', 'product_min_qty', 'qty_forecast')
+    def _compute_m_alert(self):
+        for o in self:
+            rounding = o.product_uom.rounding or 0.01
+            o.m_alert = 'alert' if float_compare(o.qty_forecast, o.product_min_qty, precision_rounding=rounding) <= 0 else 'ok'
+
+    @api.depends('replenishment_uom_id', 'product_min_qty', 'product_max_qty',
+                 'product_id', 'location_id', 'product_id.seller_ids.delay', 'company_id.horizon_days')
+    def _compute_qty_to_order_computed(self):
+        """Igual que Odoo, pero pide tambien cuando el stock es IGUAL al minimo (ROP): <= en lugar de <."""
+        def to_compute(orderpoint):
+            rounding = orderpoint.product_uom.rounding
+            return (orderpoint.id and float_compare(orderpoint.qty_forecast, orderpoint.product_min_qty,
+                                                    precision_rounding=rounding) <= 0)
+
+        orderpoints = self.filtered(to_compute)
+        qty_in_progress_by_orderpoint = orderpoints._quantity_in_progress()
+        for orderpoint in orderpoints:
+            orderpoint.qty_to_order_computed = orderpoint._get_qty_to_order(
+                qty_in_progress_by_orderpoint=qty_in_progress_by_orderpoint)
+        (self - orderpoints).qty_to_order_computed = False
+
+    def _get_qty_to_order(self, qty_in_progress_by_orderpoint=None):
+        self.ensure_one()
+        qty_to_order = 0.0
+        qty_in_progress_by_orderpoint = qty_in_progress_by_orderpoint or {}
+        qty_in_progress = qty_in_progress_by_orderpoint.get(self.id)
+        if qty_in_progress is None:
+            qty_in_progress = self._quantity_in_progress()[self.id]
+        rounding = self.product_uom.rounding
+        if float_compare(self.qty_forecast, self.product_min_qty, precision_rounding=rounding) <= 0:
+            product_context = self._get_product_context()
+            qty_forecast_with_visibility = self.product_id.with_context(product_context).read(
+                ['virtual_available'])[0]['virtual_available'] + qty_in_progress
+            qty_to_order = max(self.product_min_qty, self.product_max_qty) - qty_forecast_with_visibility
+            qty_to_order = self._get_multiple_rounded_qty(qty_to_order)
+        return qty_to_order
+
+    @api.depends('location_id', 'product_min_qty', 'route_id', 'product_id.route_ids',
+                 'product_id.stock_move_ids.date', 'product_id.stock_move_ids.state',
+                 'product_id.seller_ids', 'product_id.seller_ids.delay', 'company_id.horizon_days')
+    def _compute_deadline_date(self):
+        super()._compute_deadline_date()
+        today = fields.Date.today()
+        for o in self:
+            if float_compare(o.qty_on_hand, o.product_min_qty, precision_rounding=o.product_uom.rounding or 0.01) == 0:
+                o.deadline_date = today

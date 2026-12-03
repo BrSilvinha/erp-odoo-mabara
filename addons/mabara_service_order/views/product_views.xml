@@ -56,19 +56,34 @@
         <field name="model">stock.warehouse.orderpoint</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <list string="Reglas de reabastecimiento" create="1" edit="0">
+            <list string="Reglas de reabastecimiento" create="1" edit="0" decoration-danger="m_alert == 'alert'">
                 <field name="m_code"/>
                 <field name="m_name"/>
                 <field name="m_uom"/>
-                <field name="m_abc" widget="badge" decoration-success="m_abc == 'A'"
-                       decoration-warning="m_abc == 'B'" decoration-info="m_abc == 'C'"/>
-                <field name="m_demand"/>
+                <field name="m_stock"/>
+                <field name="m_min"/>
+                <field name="m_max"/>
+                <field name="m_alert" widget="badge" decoration-danger="m_alert == 'alert'"
+                       decoration-success="m_alert == 'ok'"/>
+                <field name="qty_to_order" string="Cantidad a pedir"/>
                 <field name="m_eoq"/>
                 <field name="m_ss"/>
-                <field name="m_rop"/>
+                <field name="m_demand"/>
                 <field name="m_lead"/>
                 <field name="m_state" widget="badge" decoration-success="m_state == 'Activo'"/>
             </list>
+        </field>
+    </record>
+
+    <record id="view_orderpoint_mabara_search" model="ir.ui.view">
+        <field name="name">stock.warehouse.orderpoint.mabara.search</field>
+        <field name="model">stock.warehouse.orderpoint</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="Reglas de reabastecimiento">
+                <field name="product_id" string="Material"/>
+                <filter name="en_alerta" string="En alerta (stock en el ROP o menos)" domain="[('qty_to_order', '&gt;', 0)]"/>
+            </search>
         </field>
     </record>
 
@@ -76,6 +91,7 @@
         <field name="name">Reglas de reabastecimiento</field>
         <field name="res_model">stock.warehouse.orderpoint</field>
         <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_orderpoint_mabara_search"/>
         <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_orderpoint_mabara_list')})]"/>
     </record>
 

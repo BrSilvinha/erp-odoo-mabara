@@ -20,7 +20,7 @@
 
 ## Decisiones técnicas (no especificadas en el documento)
 1. **Odoo 19.0** (no 20.0): una versión con más de un año de madurez y etiqueta Docker fija.
-2. **EOQ en Odoo 19**: ya no existe “múltiplo de pedido” en las reglas; se usa máximo = ROP + EOQ, de modo que el pedido es ≈ EOQ cuando el stock cae al ROP (ej. 4 400 m frente a 4 398 m del documento).
+2. **EOQ en Odoo 19**: ya no existe “múltiplo de pedido” en las reglas; se usa máximo = ROP + EOQ, de modo que el pedido es exactamente el EOQ cuando el stock llega al ROP (la alerta se activa en el ROP, no por debajo).
 3. **Stock de seguridad**: queda como atributo y referencia; el ROP ya lo incluye (ROP = d·L + SS).
 4. **Lead time**: 0.23 meses = 7 días (×30, redondeado).
 5. **Unidad “bolsa x100”**: unidad propia para no alterar el valor del documento.
